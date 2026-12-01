@@ -52,4 +52,10 @@ C<fixable> is always 0. C<file> and C<fixable> are
 getters and, given an argument, setters, because the engine fills in the
 file after C<check> and withdraws the fix offer for files it will not fix.
 
+
+The methods are listed in L<Puff::Rule/"Puff::Violation object">; rules
+build violations with L<Puff::Rule/violation>, not C<new>.
+
+=for Pod::Coverage new rule code element line column message fix_safety fixable file
+
 =cut

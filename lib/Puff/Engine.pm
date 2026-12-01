@@ -168,6 +168,12 @@ __END__
 
 =pod
 
+=begin :prelude
+
+=for test_synopsis my ( @rules, $source, $path );
+
+=end :prelude
+
 =head1 SYNOPSIS
 
     my $engine = Puff::Engine->new( rules => \@rules, fix_mode => 'safe' );
@@ -182,7 +188,7 @@ A violation of a rule whose C<fix_safety> is C<none> is never fixed.
 
 C<process_source> parses the text with PPI, runs each rule's C<check> on the
 elements matching its C<applies_to>, drops suppressed violations and adds a
-P001 violation for every suppression comment without codes. When fixing, it
+C<P001> violation for every suppression comment without codes. When fixing, it
 applies fixes through L<Puff::Edits>, re-parses and re-lints, and repeats
 while the text changes, for at most 10 passes. A C<fix> that returns false,
 records no edits or dies with a L<Puff::Fix::Decline> (C<< Puff::Fix->decline >>)
@@ -197,7 +203,7 @@ Remaining L<Puff::Violation>s, sorted by line, column and code, with C<file>
 set. When the text was fixed, these come from the fixed text.
 
 C<element> on these violations is not valid after C<process_source>
-returns: the PPI document it belonged to is gone (and P001 violations have
+returns: the PPI document it belonged to is gone (and C<P001> violations have
 no element at all).
 
 =item new_text
@@ -231,7 +237,7 @@ violation has C<fixable> 0, in every mode.
 
 =back
 
-C<builtin_rules_info> lists the built-in P001 code and summary for
+C<builtin_rules_info> lists the built-in C<P001> code and summary for
 C<puff rules>.
 
 =cut

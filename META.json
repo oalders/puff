@@ -1,0 +1,1166 @@
+{
+   "abstract" : "A Perl linter and fixer, inspired by ruff",
+   "author" : [
+      "Olaf Alders <olaf@wundersolutions.com>"
+   ],
+   "dynamic_config" : 0,
+   "generated_by" : "Dist::Zilla version 6.037, CPAN::Meta::Converter version 2.150013",
+   "license" : [
+      "perl_5"
+   ],
+   "meta-spec" : {
+      "url" : "http://search.cpan.org/perldoc?CPAN::Meta::Spec",
+      "version" : 2
+   },
+   "name" : "Puff",
+   "no_index" : {
+      "directory" : [
+         "examples",
+         "t",
+         "xt"
+      ]
+   },
+   "prereqs" : {
+      "configure" : {
+         "requires" : {
+            "ExtUtils::MakeMaker" : "0"
+         }
+      },
+      "develop" : {
+         "requires" : {
+            "Perl::Critic" : "1.156",
+            "Perl::Tidy" : "== 20260826",
+            "Pod::Coverage::TrustPod" : "0",
+            "Test::CPAN::Changes" : "0.19",
+            "Test::EOL" : "0",
+            "Test::Mojibake" : "0",
+            "Test::More" : "0.88",
+            "Test::Pod" : "1.41",
+            "Test::Pod::Coverage" : "1.08",
+            "Test::Portability::Files" : "0",
+            "Test::Spelling" : "0.17",
+            "Test::Synopsis" : "0",
+            "Test::Version" : "1"
+         }
+      },
+      "runtime" : {
+         "recommends" : {
+            "Test2::V0" : "0"
+         },
+         "requires" : {
+            "App::Cmd" : "0.330",
+            "JSON::PP" : "0",
+            "Module::Pluggable" : "5.2",
+            "Module::Runtime" : "0",
+            "PPI" : "1.270",
+            "Path::Tiny" : "0.144",
+            "TOML::Tiny" : "0.15",
+            "Text::Diff" : "1.45",
+            "perl" : "5.036"
+         }
+      },
+      "test" : {
+         "recommends" : {
+            "CPAN::Meta" : "2.120900",
+            "Crypt::PRNG" : "0"
+         },
+         "requires" : {
+            "ExtUtils::MakeMaker" : "0",
+            "File::Spec" : "0",
+            "Test2::V0" : "0",
+            "Test::More" : "0"
+         }
+      }
+   },
+   "provides" : {
+      "Puff" : {
+         "file" : "lib/Puff.pm",
+         "version" : "0.000001"
+      },
+      "Puff::CLI" : {
+         "file" : "lib/Puff/CLI.pm",
+         "version" : "0.000001"
+      },
+      "Puff::CLI::Command::check" : {
+         "file" : "lib/Puff/CLI/Command/check.pm",
+         "version" : "0.000001"
+      },
+      "Puff::CLI::Command::rule" : {
+         "file" : "lib/Puff/CLI/Command/rule.pm",
+         "version" : "0.000001"
+      },
+      "Puff::CLI::Command::rules" : {
+         "file" : "lib/Puff/CLI/Command/rules.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Config" : {
+         "file" : "lib/Puff/Config.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Edits" : {
+         "file" : "lib/Puff/Edits.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Engine" : {
+         "file" : "lib/Puff/Engine.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Fix" : {
+         "file" : "lib/Puff/Fix.pm",
+         "version" : "0.000001"
+      },
+      "Puff::LexicalScopes" : {
+         "file" : "lib/Puff/LexicalScopes.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Moose" : {
+         "file" : "lib/Puff/Moose.pm",
+         "version" : "0.000001"
+      },
+      "Puff::PPIUtil" : {
+         "file" : "lib/Puff/PPIUtil.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Path" : {
+         "file" : "lib/Puff/Path.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Reporter::JSON" : {
+         "file" : "lib/Puff/Reporter/JSON.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Reporter::JSONL" : {
+         "file" : "lib/Puff/Reporter/JSONL.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Reporter::Text" : {
+         "file" : "lib/Puff/Reporter/Text.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule" : {
+         "file" : "lib/Puff/Rule.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Bugs::AggregateAssignRef" : {
+         "file" : "lib/Puff/Rule/Bugs/AggregateAssignRef.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Bugs::DecimalMode" : {
+         "file" : "lib/Puff/Rule/Bugs/DecimalMode.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Bugs::FormatArgCount" : {
+         "file" : "lib/Puff/Rule/Bugs/FormatArgCount.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Bugs::IndirectObject" : {
+         "file" : "lib/Puff/Rule/Bugs/IndirectObject.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Bugs::LeadingZeros" : {
+         "file" : "lib/Puff/Rule/Bugs/LeadingZeros.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Bugs::RedeclaredVariable" : {
+         "file" : "lib/Puff/Rule/Bugs/RedeclaredVariable.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Bugs::ShadowedVariable" : {
+         "file" : "lib/Puff/Rule/Bugs/ShadowedVariable.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Bugs::TryTinySemicolon" : {
+         "file" : "lib/Puff/Rule/Bugs/TryTinySemicolon.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Bugs::UnusedVariable" : {
+         "file" : "lib/Puff/Rule/Bugs/UnusedVariable.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Bugs::UselessRegexModifiers" : {
+         "file" : "lib/Puff/Rule/Bugs/UselessRegexModifiers.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Builtins::DollarAB" : {
+         "file" : "lib/Puff/Rule/Builtins/DollarAB.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Moose::HasWithoutIs" : {
+         "file" : "lib/Puff/Rule/Moose/HasWithoutIs.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Moose::LazyWithoutBuilder" : {
+         "file" : "lib/Puff/Rule/Moose/LazyWithoutBuilder.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Moose::NamespaceAutoclean" : {
+         "file" : "lib/Puff/Rule/Moose/NamespaceAutoclean.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Moose::RedundantSuperBuild" : {
+         "file" : "lib/Puff/Rule/Moose/RedundantSuperBuild.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Moose::RequireMakeImmutable" : {
+         "file" : "lib/Puff/Rule/Moose/RequireMakeImmutable.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Readability::UnlessElse" : {
+         "file" : "lib/Puff/Rule/Readability/UnlessElse.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Readability::VoidMap" : {
+         "file" : "lib/Puff/Rule/Readability/VoidMap.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::BarewordFilehandle" : {
+         "file" : "lib/Puff/Rule/Security/BarewordFilehandle.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::ExtensionRegex" : {
+         "file" : "lib/Puff/Rule/Security/ExtensionRegex.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::HTMLEscapeQuote" : {
+         "file" : "lib/Puff/Rule/Security/HTMLEscapeQuote.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::HTTPTimeout" : {
+         "file" : "lib/Puff/Rule/Security/HTTPTimeout.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::InsecureRand" : {
+         "file" : "lib/Puff/Rule/Security/InsecureRand.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::InsecureTempFile" : {
+         "file" : "lib/Puff/Rule/Security/InsecureTempFile.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::PathPrefix" : {
+         "file" : "lib/Puff/Rule/Security/PathPrefix.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::PredictableToken" : {
+         "file" : "lib/Puff/Rule/Security/PredictableToken.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::RegexInterpolation" : {
+         "file" : "lib/Puff/Rule/Security/RegexInterpolation.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::RequireRuntimePath" : {
+         "file" : "lib/Puff/Rule/Security/RequireRuntimePath.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::SQLInjection" : {
+         "file" : "lib/Puff/Rule/Security/SQLInjection.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::ShellCommand" : {
+         "file" : "lib/Puff/Rule/Security/ShellCommand.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::ShellString" : {
+         "file" : "lib/Puff/Rule/Security/ShellString.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::StringEval" : {
+         "file" : "lib/Puff/Rule/Security/StringEval.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::TLSVerifyDisabled" : {
+         "file" : "lib/Puff/Rule/Security/TLSVerifyDisabled.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::TimingCompare" : {
+         "file" : "lib/Puff/Rule/Security/TimingCompare.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::TwoArgOpen" : {
+         "file" : "lib/Puff/Rule/Security/TwoArgOpen.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::UnsafeDeserialize" : {
+         "file" : "lib/Puff/Rule/Security/UnsafeDeserialize.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::WeakHash" : {
+         "file" : "lib/Puff/Rule/Security/WeakHash.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Security::WorldWritable" : {
+         "file" : "lib/Puff/Rule/Security/WorldWritable.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Style::AmpersandCall" : {
+         "file" : "lib/Puff/Rule/Style/AmpersandCall.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Style::EmptyQuotes" : {
+         "file" : "lib/Puff/Rule/Style/EmptyQuotes.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Style::HashKeyQuotes" : {
+         "file" : "lib/Puff/Rule/Style/HashKeyQuotes.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Style::SimpleStringQuotes" : {
+         "file" : "lib/Puff/Rule/Style/SimpleStringQuotes.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Test::OkCompare" : {
+         "file" : "lib/Puff/Rule/Test/OkCompare.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Upgrade::PrintToSay" : {
+         "file" : "lib/Puff/Rule/Upgrade/PrintToSay.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rule::Upgrade::UseParent" : {
+         "file" : "lib/Puff/Rule/Upgrade/UseParent.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Rules" : {
+         "file" : "lib/Puff/Rules.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Runner" : {
+         "file" : "lib/Puff/Runner.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Source" : {
+         "file" : "lib/Puff/Source.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Suppressions" : {
+         "file" : "lib/Puff/Suppressions.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Test" : {
+         "file" : "lib/Puff/Test.pm",
+         "version" : "0.000001"
+      },
+      "Puff::Violation" : {
+         "file" : "lib/Puff/Violation.pm",
+         "version" : "0.000001"
+      }
+   },
+   "release_status" : "stable",
+   "resources" : {
+      "bugtracker" : {
+         "web" : "https://github.com/oalders/puff/issues"
+      },
+      "homepage" : "https://github.com/oalders/puff",
+      "repository" : {
+         "type" : "git",
+         "url" : "https://github.com/oalders/puff.git",
+         "web" : "https://github.com/oalders/puff"
+      }
+   },
+   "version" : "0.000001",
+   "x_Dist_Zilla" : {
+      "perl" : {
+         "version" : "5.042002"
+      },
+      "plugins" : [
+         {
+            "class" : "Dist::Zilla::Plugin::PromptIfStale",
+            "config" : {
+               "Dist::Zilla::Plugin::PromptIfStale" : {
+                  "check_all_plugins" : 0,
+                  "check_all_prereqs" : 0,
+                  "modules" : [
+                     "Dist::Zilla::PluginBundle::Author::OALDERS"
+                  ],
+                  "phase" : "build",
+                  "run_under_travis" : 0,
+                  "skip" : []
+               }
+            },
+            "name" : "@Author::OALDERS/stale modules, build",
+            "version" : "0.060"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::PromptIfStale",
+            "config" : {
+               "Dist::Zilla::Plugin::PromptIfStale" : {
+                  "check_all_plugins" : 1,
+                  "check_all_prereqs" : 1,
+                  "modules" : [],
+                  "phase" : "release",
+                  "run_under_travis" : 0,
+                  "skip" : []
+               }
+            },
+            "name" : "@Author::OALDERS/stale modules, release",
+            "version" : "0.060"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::CheckChangesHasContent",
+            "name" : "@Author::OALDERS/CheckChangesHasContent",
+            "version" : "0.011"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::MakeMaker",
+            "config" : {
+               "Dist::Zilla::Role::TestRunner" : {
+                  "default_jobs" : "1"
+               }
+            },
+            "name" : "@Author::OALDERS/MakeMaker",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::ContributorsFile",
+            "name" : "@Author::OALDERS/ContributorsFile",
+            "version" : "0.4.0"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::MetaJSON",
+            "name" : "@Author::OALDERS/MetaJSON",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::MetaYAML",
+            "name" : "@Author::OALDERS/MetaYAML",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Manifest",
+            "name" : "@Author::OALDERS/Manifest",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::MetaNoIndex",
+            "name" : "@Author::OALDERS/MetaNoIndex",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::MetaConfig",
+            "name" : "@Author::OALDERS/MetaConfig",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::MetaResources",
+            "name" : "@Author::OALDERS/MetaResources",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::License",
+            "name" : "@Author::OALDERS/License",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::InstallGuide",
+            "config" : {
+               "Dist::Zilla::Role::ModuleMetadata" : {
+                  "Module::Metadata" : "1.000038",
+                  "version" : "0.006"
+               }
+            },
+            "name" : "@Author::OALDERS/InstallGuide",
+            "version" : "1.200014"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::ExecDir",
+            "name" : "@Author::OALDERS/ExecDir",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Test::PodSpelling",
+            "config" : {
+               "Dist::Zilla::Plugin::Test::PodSpelling" : {
+                  "directories" : [
+                     "bin",
+                     "lib"
+                  ],
+                  "spell_cmd" : "",
+                  "stopwords" : [
+                     "A001",
+                     "Alders",
+                     "Alders'",
+                     "B001",
+                     "B002",
+                     "B003",
+                     "B004",
+                     "B005",
+                     "B006",
+                     "B007",
+                     "B008",
+                     "B009",
+                     "B010",
+                     "BOM",
+                     "CJK",
+                     "CWE",
+                     "EXPR",
+                     "M001",
+                     "M002",
+                     "M003",
+                     "M004",
+                     "M005",
+                     "MD2",
+                     "MD4",
+                     "MD5",
+                     "NFD",
+                     "NUL",
+                     "ORS",
+                     "P001",
+                     "Q001",
+                     "Q002",
+                     "Q003",
+                     "Q004",
+                     "R001",
+                     "R002",
+                     "Redeclaring",
+                     "S001",
+                     "S002",
+                     "S003",
+                     "S004",
+                     "S005",
+                     "S006",
+                     "S007",
+                     "S008",
+                     "S009",
+                     "S010",
+                     "S011",
+                     "S012",
+                     "S013",
+                     "S014",
+                     "S015",
+                     "S016",
+                     "S017",
+                     "S018",
+                     "S019",
+                     "S020",
+                     "SUPPRESSIONS",
+                     "T001",
+                     "TLS",
+                     "TOML",
+                     "Test2",
+                     "U001",
+                     "U002",
+                     "Win32",
+                     "analyse",
+                     "analysed",
+                     "bidi",
+                     "cwe",
+                     "declarator",
+                     "getters",
+                     "heredoc",
+                     "heredocs",
+                     "jsonl",
+                     "labelled",
+                     "md2",
+                     "md4",
+                     "md5",
+                     "neighbours",
+                     "parenthesised",
+                     "recognise",
+                     "recognised",
+                     "recognising",
+                     "redeclare",
+                     "redeclared",
+                     "subtest",
+                     "suppressions",
+                     "tokenise",
+                     "toml"
+                  ],
+                  "wordlist" : "Pod::Wordlist"
+               }
+            },
+            "name" : "@Author::OALDERS/Test::PodSpelling",
+            "version" : "2.007006"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::MojibakeTests",
+            "name" : "@Author::OALDERS/MojibakeTests",
+            "version" : "0.8"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::PodSyntaxTests",
+            "name" : "@Author::OALDERS/PodSyntaxTests",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Test::CPAN::Changes",
+            "config" : {
+               "Dist::Zilla::Plugin::Test::CPAN::Changes" : {
+                  "changelog" : "Changes",
+                  "filename" : "xt/release/cpan-changes.t"
+               }
+            },
+            "name" : "@Author::OALDERS/Test::CPAN::Changes",
+            "version" : "0.013"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Test::EOL",
+            "config" : {
+               "Dist::Zilla::Plugin::Test::EOL" : {
+                  "filename" : "xt/author/eol.t",
+                  "finder" : [
+                     ":ExecFiles",
+                     ":InstallModules",
+                     ":TestFiles"
+                  ],
+                  "trailing_whitespace" : 1
+               }
+            },
+            "name" : "@Author::OALDERS/Test::EOL",
+            "version" : "0.19"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Test::Portability",
+            "config" : {
+               "Dist::Zilla::Plugin::Test::Portability" : {
+                  "options" : "test_one_dot = 0"
+               }
+            },
+            "name" : "@Author::OALDERS/Test::Portability",
+            "version" : "2.001003"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::TestRelease",
+            "name" : "@Author::OALDERS/TestRelease",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Test::ReportPrereqs",
+            "name" : "@Author::OALDERS/Test::ReportPrereqs",
+            "version" : "0.029"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Test::Synopsis",
+            "name" : "@Author::OALDERS/Test::Synopsis",
+            "version" : "2.000007"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Test::Version",
+            "name" : "@Author::OALDERS/Test::Version",
+            "version" : "1.09"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::RunExtraTests",
+            "config" : {
+               "Dist::Zilla::Role::TestRunner" : {
+                  "default_jobs" : "1"
+               }
+            },
+            "name" : "@Author::OALDERS/RunExtraTests",
+            "version" : "0.029"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::PodWeaver",
+            "config" : {
+               "Dist::Zilla::Plugin::PodWeaver" : {
+                  "finder" : [
+                     ":InstallModules",
+                     ":PerlExecFiles"
+                  ],
+                  "plugins" : [
+                     {
+                        "class" : "Pod::Weaver::Plugin::EnsurePod5",
+                        "name" : "@CorePrep/EnsurePod5",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Plugin::H1Nester",
+                        "name" : "@CorePrep/H1Nester",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Plugin::SingleEncoding",
+                        "name" : "@Default/SingleEncoding",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Section::Name",
+                        "name" : "@Default/Name",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Section::Version",
+                        "name" : "@Default/Version",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Section::Region",
+                        "name" : "@Default/prelude",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Section::Generic",
+                        "name" : "SYNOPSIS",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Section::Generic",
+                        "name" : "DESCRIPTION",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Section::Generic",
+                        "name" : "OVERVIEW",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Section::Collect",
+                        "name" : "ATTRIBUTES",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Section::Collect",
+                        "name" : "METHODS",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Section::Collect",
+                        "name" : "FUNCTIONS",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Section::Leftovers",
+                        "name" : "@Default/Leftovers",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Section::Region",
+                        "name" : "@Default/postlude",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Section::Authors",
+                        "name" : "@Default/Authors",
+                        "version" : "4.020"
+                     },
+                     {
+                        "class" : "Pod::Weaver::Section::Legal",
+                        "name" : "@Default/Legal",
+                        "version" : "4.020"
+                     }
+                  ]
+               }
+            },
+            "name" : "@Author::OALDERS/PodWeaver",
+            "version" : "4.010"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::PruneCruft",
+            "name" : "@Author::OALDERS/PruneCruft",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::CopyFilesFromBuild",
+            "name" : "@Author::OALDERS/CopyFilesFromBuild",
+            "version" : "0.170880"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::GithubMeta",
+            "name" : "@Author::OALDERS/GithubMeta",
+            "version" : "0.58"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Git::GatherDir",
+            "config" : {
+               "Dist::Zilla::Plugin::GatherDir" : {
+                  "exclude_filename" : [
+                     "Install",
+                     "LICENSE",
+                     "META.json",
+                     "Makefile.PL",
+                     "README.md",
+                     "cpanfile"
+                  ],
+                  "exclude_match" : [],
+                  "include_dotfiles" : 0,
+                  "prefix" : "",
+                  "prune_directory" : [],
+                  "root" : "."
+               },
+               "Dist::Zilla::Plugin::Git::GatherDir" : {
+                  "include_untracked" : 0
+               }
+            },
+            "name" : "@Author::OALDERS/Git::GatherDir",
+            "version" : "2.052"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::CopyFilesFromRelease",
+            "config" : {
+               "Dist::Zilla::Plugin::CopyFilesFromRelease" : {
+                  "filename" : [
+                     "Install"
+                  ],
+                  "match" : []
+               }
+            },
+            "name" : "@Author::OALDERS/CopyFilesFromRelease",
+            "version" : "0.007"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Git::Check",
+            "config" : {
+               "Dist::Zilla::Plugin::Git::Check" : {
+                  "untracked_files" : "die"
+               },
+               "Dist::Zilla::Role::Git::DirtyFiles" : {
+                  "allow_dirty" : [
+                     "Changes",
+                     "Install",
+                     "LICENSE",
+                     "META.json",
+                     "Makefile.PL",
+                     "README.md",
+                     "cpanfile",
+                     "dist.ini"
+                  ],
+                  "allow_dirty_match" : [],
+                  "changelog" : "Changes"
+               },
+               "Dist::Zilla::Role::Git::Repo" : {
+                  "git_version" : "2.43.0",
+                  "repo_root" : "."
+               }
+            },
+            "name" : "@Author::OALDERS/Git::Check",
+            "version" : "2.052"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Git::Contributors",
+            "config" : {
+               "Dist::Zilla::Plugin::Git::Contributors" : {
+                  "git_version" : "2.43.0",
+                  "include_authors" : 0,
+                  "include_releaser" : 1,
+                  "order_by" : "name",
+                  "paths" : []
+               }
+            },
+            "name" : "@Author::OALDERS/Git::Contributors",
+            "version" : "0.039"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::ReadmeAnyFromPod",
+            "config" : {
+               "Dist::Zilla::Role::FileWatcher" : {
+                  "version" : "0.006"
+               }
+            },
+            "name" : "@Author::OALDERS/ReadmeMdInBuild",
+            "version" : "0.163250"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::StaticInstall",
+            "config" : {
+               "Dist::Zilla::Plugin::StaticInstall" : {
+                  "dry_run" : 0,
+                  "mode" : "off"
+               }
+            },
+            "name" : "@Author::OALDERS/StaticInstall",
+            "version" : "0.012"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::ShareDir",
+            "name" : "@Author::OALDERS/ShareDir",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::CheckIssues",
+            "name" : "@Author::OALDERS/CheckIssues",
+            "version" : "0.011"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::ConfirmRelease",
+            "name" : "@Author::OALDERS/ConfirmRelease",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::UploadToCPAN",
+            "name" : "@Author::OALDERS/UploadToCPAN",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::RewriteVersion::Transitional",
+            "config" : {
+               "Dist::Zilla::Plugin::RewriteVersion" : {
+                  "add_tarball_name" : 0,
+                  "finders" : [
+                     ":ExecFiles",
+                     ":InstallModules"
+                  ],
+                  "global" : 0,
+                  "skip_version_provider" : 0
+               },
+               "Dist::Zilla::Plugin::RewriteVersion::Transitional" : {}
+            },
+            "name" : "@Author::OALDERS/@Git::VersionManager/RewriteVersion::Transitional",
+            "version" : "0.009"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::MetaProvides::Update",
+            "name" : "@Author::OALDERS/@Git::VersionManager/MetaProvides::Update",
+            "version" : "0.007"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::CopyFilesFromRelease",
+            "config" : {
+               "Dist::Zilla::Plugin::CopyFilesFromRelease" : {
+                  "filename" : [
+                     "Changes"
+                  ],
+                  "match" : []
+               }
+            },
+            "name" : "@Author::OALDERS/@Git::VersionManager/CopyFilesFromRelease",
+            "version" : "0.007"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Git::Commit",
+            "config" : {
+               "Dist::Zilla::Plugin::Git::Commit" : {
+                  "add_files_in" : [],
+                  "commit_msg" : "v%V%n%n%c",
+                  "signoff" : 0
+               },
+               "Dist::Zilla::Role::Git::DirtyFiles" : {
+                  "allow_dirty" : [
+                     "Changes",
+                     "Install",
+                     "LICENSE",
+                     "META.json",
+                     "Makefile.PL",
+                     "README.md",
+                     "cpanfile",
+                     "dist.ini"
+                  ],
+                  "allow_dirty_match" : [],
+                  "changelog" : "Changes"
+               },
+               "Dist::Zilla::Role::Git::Repo" : {
+                  "git_version" : "2.43.0",
+                  "repo_root" : "."
+               },
+               "Dist::Zilla::Role::Git::StringFormatter" : {
+                  "time_zone" : "local"
+               }
+            },
+            "name" : "@Author::OALDERS/@Git::VersionManager/release snapshot",
+            "version" : "2.052"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Git::Tag",
+            "config" : {
+               "Dist::Zilla::Plugin::Git::Tag" : {
+                  "branch" : null,
+                  "changelog" : "Changes",
+                  "signed" : 0,
+                  "tag" : "v0.000001",
+                  "tag_format" : "v%V",
+                  "tag_message" : "v%V"
+               },
+               "Dist::Zilla::Role::Git::Repo" : {
+                  "git_version" : "2.43.0",
+                  "repo_root" : "."
+               },
+               "Dist::Zilla::Role::Git::StringFormatter" : {
+                  "time_zone" : "local"
+               }
+            },
+            "name" : "@Author::OALDERS/@Git::VersionManager/Git::Tag",
+            "version" : "2.052"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::BumpVersionAfterRelease::Transitional",
+            "config" : {
+               "Dist::Zilla::Plugin::BumpVersionAfterRelease" : {
+                  "finders" : [
+                     ":ExecFiles",
+                     ":InstallModules"
+                  ],
+                  "global" : 0,
+                  "munge_makefile_pl" : 1
+               },
+               "Dist::Zilla::Plugin::BumpVersionAfterRelease::Transitional" : {}
+            },
+            "name" : "@Author::OALDERS/@Git::VersionManager/BumpVersionAfterRelease::Transitional",
+            "version" : "0.009"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::NextRelease",
+            "name" : "@Author::OALDERS/@Git::VersionManager/NextRelease",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Git::Commit",
+            "config" : {
+               "Dist::Zilla::Plugin::Git::Commit" : {
+                  "add_files_in" : [],
+                  "commit_msg" : "increment $VERSION after %v release",
+                  "signoff" : 0
+               },
+               "Dist::Zilla::Role::Git::DirtyFiles" : {
+                  "allow_dirty" : [
+                     "Build.PL",
+                     "Changes",
+                     "Makefile.PL"
+                  ],
+                  "allow_dirty_match" : [
+                     "(?^:^lib/.*\\.pm$)"
+                  ],
+                  "changelog" : "Changes"
+               },
+               "Dist::Zilla::Role::Git::Repo" : {
+                  "git_version" : "2.43.0",
+                  "repo_root" : "."
+               },
+               "Dist::Zilla::Role::Git::StringFormatter" : {
+                  "time_zone" : "local"
+               }
+            },
+            "name" : "@Author::OALDERS/@Git::VersionManager/post-release commit",
+            "version" : "2.052"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Git::Push",
+            "config" : {
+               "Dist::Zilla::Plugin::Git::Push" : {
+                  "push_to" : [
+                     "origin"
+                  ],
+                  "remotes_must_exist" : 1
+               },
+               "Dist::Zilla::Role::Git::Repo" : {
+                  "git_version" : "2.43.0",
+                  "repo_root" : "."
+               }
+            },
+            "name" : "@Author::OALDERS/Git::Push",
+            "version" : "2.052"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Prereqs::FromCPANfile",
+            "name" : "Prereqs::FromCPANfile",
+            "version" : "0.08"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::GatherFile",
+            "config" : {
+               "Dist::Zilla::Plugin::GatherFile" : {
+                  "filenames" : [
+                     "/home/olaf/.worktree/puff/2026-12-01/fix-103/cpanfile"
+                  ],
+                  "prefix" : "",
+                  "root" : "."
+               }
+            },
+            "name" : "GatherFile",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::MetaProvides::Package",
+            "config" : {
+               "Dist::Zilla::Plugin::MetaProvides::Package" : {
+                  "finder_objects" : [
+                     {
+                        "class" : "Dist::Zilla::Plugin::FinderCode",
+                        "name" : "MetaProvides::Package/AUTOVIV/:InstallModulesPM",
+                        "version" : "6.037"
+                     }
+                  ],
+                  "include_underscores" : 0
+               },
+               "Dist::Zilla::Role::MetaProvider::Provider" : {
+                  "$Dist::Zilla::Role::MetaProvider::Provider::VERSION" : "2.002004",
+                  "inherit_missing" : 1,
+                  "inherit_version" : 1,
+                  "meta_noindex" : 1
+               },
+               "Dist::Zilla::Role::ModuleMetadata" : {
+                  "Module::Metadata" : "1.000038",
+                  "version" : "0.006"
+               }
+            },
+            "name" : "MetaProvides::Package",
+            "version" : "2.004003"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::Test::Pod::Coverage::Configurable",
+            "name" : "Test::Pod::Coverage::Configurable",
+            "version" : "0.07"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::PruneFiles",
+            "name" : "PruneFiles",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::FinderCode",
+            "name" : ":InstallModules",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::FinderCode",
+            "name" : ":IncModules",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::FinderCode",
+            "name" : ":TestFiles",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::FinderCode",
+            "name" : ":ExtraTestFiles",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::FinderCode",
+            "name" : ":ExecFiles",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::FinderCode",
+            "name" : ":PerlExecFiles",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::FinderCode",
+            "name" : ":ShareFiles",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::FinderCode",
+            "name" : ":MainModule",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::FinderCode",
+            "name" : ":AllFiles",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::FinderCode",
+            "name" : ":NoFiles",
+            "version" : "6.037"
+         },
+         {
+            "class" : "Dist::Zilla::Plugin::FinderCode",
+            "name" : "MetaProvides::Package/AUTOVIV/:InstallModulesPM",
+            "version" : "6.037"
+         }
+      ],
+      "zilla" : {
+         "class" : "Dist::Zilla::Dist::Builder",
+         "config" : {
+            "is_trial" : 0
+         },
+         "version" : "6.037"
+      }
+   },
+   "x_generated_by_perl" : "v5.42.2",
+   "x_serialization_backend" : "Cpanel::JSON::XS version 4.40",
+   "x_spdx_expression" : "Artistic-1.0-Perl OR GPL-1.0-or-later",
+   "x_static_install" : 0
+}
+

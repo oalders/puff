@@ -211,6 +211,12 @@ __END__
 
 =pod
 
+=begin :prelude
+
+=for test_synopsis use v5.36; my $elem;
+
+=end :prelude
+
 =head1 SYNOPSIS
 
     use Puff::Moose qw( package_region class_include framework attributes );

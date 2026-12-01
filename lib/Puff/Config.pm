@@ -160,6 +160,12 @@ __END__
 
 =pod
 
+=begin :prelude
+
+=for test_synopsis use v5.36;
+
+=end :prelude
+
 =head1 SYNOPSIS
 
     my $config = Puff::Config->load(

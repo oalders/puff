@@ -64,7 +64,7 @@ name the file already declared. There is no fix.
 A variable is visible only after its declaration's statement, so
 C<my $x = do { my $x = 1 }> is not reported, while C<my $x = $x + 1> in an
 inner block is: the new C<$x> hides the outer one, which is a common bug.
-Redeclaring a signature parameter in the sub's body is reported by B007,
+Redeclaring a signature parameter in the sub's body is reported by C<B007>,
 since both are in the body's scope. Sigils matter, C<local> is ignored, and
 an inner C<our> of a name an outer scope declared with C<our> is not
 reported (in the same package it names the same global). Code in string

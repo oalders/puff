@@ -136,6 +136,12 @@ __END__
 
 =pod
 
+=begin :prelude
+
+=for test_synopsis my $run;
+
+=end :prelude
+
 =head1 SYNOPSIS
 
     Puff::Reporter::Text->new( fix_mode => 'safe', mode => 'lint' )

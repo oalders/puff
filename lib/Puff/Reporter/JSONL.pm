@@ -63,6 +63,12 @@ __END__
 
 =pod
 
+=begin :prelude
+
+=for test_synopsis use v5.36; my ( $config, $engine, @paths );
+
+=end :prelude
+
 =head1 SYNOPSIS
 
     my $jsonl  = Puff::Reporter::JSONL->new( out => \*STDOUT, mode => 'lint' );

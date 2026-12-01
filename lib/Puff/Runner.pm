@@ -168,6 +168,12 @@ __END__
 
 =pod
 
+=begin :prelude
+
+=for test_synopsis my ( $config, @rules, @paths );
+
+=end :prelude
+
 =head1 SYNOPSIS
 
     my $runner = Puff::Runner->new(

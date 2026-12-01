@@ -8,3 +8,407 @@ exit Puff::CLI->main;
 
 # PODNAME: puff
 # ABSTRACT: A Perl linter and fixer, inspired by ruff
+
+__END__
+
+=pod
+
+=head1 SYNOPSIS
+
+    puff check [options] [paths...]   lint files and directories (default: .)
+    puff rules                        list every rule
+    puff rule CODE                    explain one rule
+
+=head1 DESCRIPTION
+
+puff is a linter and fixer for Perl. This is the reference for the
+command; see L<Puff> for an overview and the list of rules.
+
+Directories are searched recursively for F<*.pl>, F<*.pm>, F<*.t> and
+F<*.psgi> files, and for files with no C<.> in their name (such as
+F<bin/tool>) whose first line is a Perl shebang (C<#!/usr/bin/perl -w>,
+C<#!/usr/bin/env perl>). Unreadable and binary files, and directories that
+cannot be opened, are skipped silently; symlinked directories are not
+followed. A file named on the command line is always checked.
+
+=head1 OUTPUT
+
+    $ puff check
+    lib/Demo.pm:5:5: S002 Use three-argument open [**]
+    lib/Demo.pm:5:5: S003 Bareword filehandle FH; use a lexical filehandle [**]
+    Found 2 violations (checked 1 file).
+    2 more fixable with --unsafe-fixes
+
+Each line is C<file:line:column: CODE message>, sorted by file, line and
+column. A marker at the end of the line says what a fix would do:
+
+=over
+
+=item * C<[*]>: C<--fix> will fix it with the current settings.
+
+=item * C<[**]>: it has an unsafe fix that is not enabled. Add
+C<--unsafe-fixes>.
+
+=item * no marker: no fix is offered for this violation.
+
+=back
+
+The C<Found> line counts the violations and the files checked; to see which
+files those are, run C<puff check --show-files>. On a terminal, a run that
+takes more than half a second shows a spinner and a C<Checking N/M files>
+counter on STDERR.
+
+C<--statistics> prints one line per rule instead of one per violation:
+
+    $ puff check --statistics
+    29  S002  [**]  Use three-argument open (9 fixable)
+    29  S003  [**]  Use a lexical filehandle instead of a bareword (3 fixable)
+     2  S001  [**]  rand/srand is not cryptographically secure
+    Found 60 violations (checked 4 files).
+    14 more fixable with --unsafe-fixes
+
+In text output and error messages, control characters are escaped as
+C<\xHH> and bidi and other invisible characters (such as U+202E) as
+C<\x{HHHH}>, so a message that quotes your source cannot hide or reorder
+what you see. A C<--diff> is not escaped, because it is file content meant
+for C<patch>; when it holds such a character, puff warns on STDERR, so view
+it with a pager such as C<less>. A rule's summary and explanation are not
+escaped either: they come from the rule's code, so only load rules you
+trust.
+
+=head1 OPTIONS FOR check
+
+=over
+
+=item --select CODES
+
+Enable rules whose code starts with one of these prefixes. Replaces the
+configured C<select>.
+
+=item --extend-select CODES
+
+Enable these rules as well.
+
+=item --ignore CODES
+
+Disable these rules.
+
+=item --fix
+
+Write safe fixes to the files.
+
+=item --unsafe-fixes
+
+Also apply unsafe fixes (with C<--fix> or C<--diff>). C<--no-unsafe-fixes>
+turns off C<unsafe-fixes = true> from the config.
+
+=item --diff
+
+Print the fixes as a unified diff and write nothing. Wins over C<--fix>.
+The diff goes to STDOUT and the C<Would fix> line to STDERR.
+
+=item --output-format text|json|jsonl
+
+Output format; default C<text>. See L</"JSON OUTPUT"> and
+L</"JSON LINES OUTPUT">.
+
+=item --show-files
+
+List the files that would be checked, one per line, and check nothing.
+Plain paths, whatever C<--output-format> says.
+
+=item --statistics
+
+Print one line per rule instead of one per violation: the count, the fix
+marker, the rule's summary, and C<(N fixable)> when only some can be fixed.
+Most violations first. Only with C<--output-format text>; with C<json> or
+C<jsonl> it is a usage error.
+
+=item --config PATH
+
+Read this config file instead of F<./.puff.toml>.
+
+=item --no-config
+
+Ignore config files.
+
+=back
+
+C<CODES> is a comma-separated list, and the option can be repeated. A code
+can be a prefix: C<S> means every C<S> rule, C<S00> means C<S001> to
+C<S009>. C<ALL> means every rule, so
+C<puff check --select ALL --fix --unsafe-fixes> runs every rule and applies
+every fix. A few rules (C<S018>, C<S019>, C<S020>, C<B007>, C<B008>,
+C<B009> and C<B010>) are selected only by their exact code or C<ALL>, never
+by a prefix.
+
+A C<select> or C<extend-select> entry that matches no rule is an error
+(C<Unknown rule selector: X>, exit 2), so a typo does not silently turn
+rules off; an C<ignore> entry that matches nothing is allowed. An empty
+entry in any of the three lists (C<--select ''>, C<select = [""]>) is an
+error too. To select no rules, put C<select = []> in the config file.
+
+=head1 EXIT CODES
+
+=over
+
+=item 0
+
+No violations remain.
+
+=item 1
+
+Violations remain (after fixing, if you asked for fixes), or C<--diff>
+would change something.
+
+=item 2
+
+A usage, config or rule-loading error; a file that cannot be read or
+parsed; or a fix that failed. The failing file is left unchanged, the error
+goes to STDERR and other files are still processed. 2 wins over 1.
+
+=back
+
+=head1 JSON OUTPUT
+
+C<--output-format json> prints an array with one object per remaining
+violation:
+
+    [
+       {
+          "code" : "S002",
+          "column" : 5,
+          "file" : "lib/Demo.pm",
+          "fix" : {
+             "applied" : false,
+             "available" : true,
+             "safety" : "unsafe"
+          },
+          "line" : 5,
+          "message" : "Use three-argument open"
+       }
+    ]
+
+C<fix.safety> is the fix safety of this violation (usually the rule's),
+C<fix.available> says whether a fix is offered, and C<fix.applied> is
+always false because only violations that remain are listed. The output is
+pure ASCII: non-ASCII characters and DEL are C<\u> escapes, and messages
+hold the real text, not the C<\xHH> escapes of text output. Errors still go
+to STDERR as text. C<--diff> wins over C<--output-format json>.
+
+=head1 JSON LINES OUTPUT
+
+C<--output-format jsonl> streams one JSON object per line as each file is
+checked, so a tool can show progress or start work before the run ends:
+
+    $ puff check --output-format jsonl lib missing.pl
+    {"total":2,"type":"start"}
+    {"error":null,"file":"lib/Demo.pm","fixed":0,"fixes_skipped":null,"type":"file","violations":[...]}
+    {"error":"No such file or directory","file":"missing.pl","fixed":0,"fixes_skipped":null,"type":"file","violations":[]}
+    {"exit_code":2,"type":"done"}
+
+Each event is one line of pure ASCII, so U+2028, U+2029 and U+0085 never
+appear raw for a Unicode-aware line splitter to break on.
+
+=over
+
+=item start
+
+Comes first, with the number of files to check, unless puff fails before
+the files are found: then the stream is just C<done> with an C<error>.
+
+=item file
+
+One per file, in the order they are checked. C<violations> holds the same
+objects as the JSON output; C<error> is the file's error or null;
+C<fixes_skipped> is why fixes were not applied (such as CRLF line endings)
+or null; C<fixed> is the number of fixes C<--fix> wrote (always 0 with
+C<--diff>). With C<--diff> it also has C<diff>: the unified diff, or null
+when nothing would change. Errors and skipped fixes are not printed to
+STDERR.
+
+=item done
+
+Always the last line of a run that does not crash outright, with the
+C<exit_code>. If puff dies part way it still prints C<done> with
+C<"exit_code":2> and an C<error>. A stream without C<done> means puff was
+killed: treat it as a failure.
+
+=back
+
+More event types and keys may be added later, so ignore any you do not
+know. File names, messages, errors and diffs come from the linted files:
+treat them as untrusted data.
+
+=head1 FIX SAFETY
+
+Every fix is either safe or unsafe. A safe fix does not change what the
+program does; an unsafe fix can change behaviour, so review it.
+C<puff check --fix> applies safe fixes only; add C<--unsafe-fixes> (or set
+C<unsafe-fixes = true>) to apply both. Look before writing anything:
+
+    $ puff check --diff --unsafe-fixes
+    --- a/lib/Demo.pm
+    +++ b/lib/Demo.pm
+    @@ -4,6 +4,6 @@
+     sub load ($file) {
+    -    open(FH, "<$file");
+    -    my @l = <FH>;
+    -    close(FH);
+    +    open(my $fh, '<', $file);
+    +    my @l = <$fh>;
+    +    close($fh);
+         return @l;
+     }
+    Would fix 2 violations in 1 file.
+
+How fixes are applied:
+
+=over
+
+=item * puff applies the fixes that do not overlap, re-parses the file,
+lints it again and repeats while the text changes, up to 10 passes.
+
+=item * If the fixed text no longer parses, the passes do not converge, or
+a rule's fix fails, the file is left unchanged and puff reports an error
+(exit 2). puff never runs C<perl -c> on your code.
+
+=item * Files containing a carriage return (CRLF or lone CR line endings)
+are linted but not fixed; with C<--fix> or C<--diff>, puff says so on
+STDERR.
+
+=item * A file is written once, only if its text changed, in the encoding
+it was read in (UTF-8, else Latin-1), keeping a BOM. If a fix adds a
+character that encoding cannot hold, the file is left unchanged and puff
+reports an error.
+
+=item * The file is replaced atomically, keeping its permission bits but
+not its owner. A symlink is followed and stays a link; a hard link to the
+old file keeps the old text.
+
+=item * A rule may decline to fix a particular violation. It is still
+reported, without a marker.
+
+=back
+
+=head1 CONFIGURATION
+
+puff reads F<.puff.toml> from the current directory, if there is one. It
+does not search parent directories. Unknown keys are an error (exit 2), so
+a typo does not silently do nothing.
+
+    select        = ["S", "B"]
+    extend-select = []
+    ignore        = []
+    rule-paths    = ["xt/puff-rules"]
+    exclude       = ["fixtures"]
+    unsafe-fixes  = false
+
+    [rules.X001]
+    keyword = "FIXME"
+
+=over
+
+=item select
+
+Default C<["S", "B"]>. Rule codes or prefixes to enable. C<ALL> enables
+every rule.
+
+=item extend-select
+
+Default C<[]>. More codes or prefixes to enable.
+
+=item ignore
+
+Default C<[]>. Codes or prefixes to disable. Wins over C<select>.
+
+=item rule-paths
+
+Default C<[]>. Directories of extra rule modules, relative to the config
+file's directory unless absolute. See L</"rule-paths runs code"> and
+L<Puff::Rule>.
+
+=item exclude
+
+Default C<["/local", "/blib", "/.build", "/.git"]>. Paths to skip when
+searching directories. Entries you list are added to the defaults.
+
+=item unsafe-fixes
+
+Default false. Apply unsafe fixes as well as safe ones. Must be C<true> or
+C<false>, not a string or number.
+
+=item [rules.CODE]
+
+Options for one rule; unknown option names are an error. C<A001>, C<B003>,
+C<B005>, C<B006>, C<M001>, C<S007>, C<S013> and C<S020> have options;
+C<puff rule CODE> describes them.
+
+=back
+
+The project root is the directory holding the config file, or the current
+directory when there is none. C<exclude> entries match whole path
+segments:
+
+=over
+
+=item * An entry starting with C</> is anchored to the project root, so
+C</local> skips F<./local/...> but F<t/local/http.t> is still checked. It
+does not apply to a directory you name yourself (C<puff check local>).
+When you search a directory outside the project root, anchored entries are
+anchored to that directory instead.
+
+=item * An entry without a C</> matches any path segment with that name, at
+any depth (C<vendor> skips F<vendor/> and F<lib/vendor/>).
+
+=item * Any other entry matches a path prefix relative to the directory
+being searched (C<t/corpus> skips F<t/corpus/x.pl> but not
+F<xt/corpus/x.pl>).
+
+=back
+
+A file named on the command line is never excluded.
+
+Command-line flags override the file: C<--select> replaces C<select>,
+C<--extend-select> and C<--ignore> are added to the configured lists, and
+C<--unsafe-fixes> overrides C<unsafe-fixes>.
+
+=head2 rule-paths runs code
+
+B<Warning:> when C<rule-paths> is set, puff loads and executes every
+F<.pm> file under those directories, with your privileges. Running puff in
+a repository whose F<.puff.toml> sets C<rule-paths> is as risky as running
+that repository's tests. Do not run puff on code you do not trust without
+C<--no-config>, which ignores the config file and so loads no rules from
+it.
+
+=head1 SUPPRESSIONS
+
+Silence a rule on one line with a comment on that line:
+
+    my $r = rand(10);    # puff: ignore S001
+
+Silence a rule for the whole file with a comment anywhere in it:
+
+    # puff: ignore-file S002
+
+List several codes separated by spaces or commas. Codes are prefixes, so
+C<# puff: ignore S> silences every C<S> rule. A code is capital letters
+optionally followed by digits; other words in the comment
+(C<# puff: ignore S002 legacy code>) are ignored. C<ignore> must be
+followed by a space or the end of the comment: C<# puff: ignore-foo S002>
+is not a suppression. Only real comments count, not text inside a string.
+A suppressed violation is neither reported nor fixed.
+
+A suppression comment that lists no codes suppresses nothing and is itself
+reported as C<P001>:
+
+    $ puff check p.pl
+    p.pl:1:1: P001 suppression comment must list codes
+    Found 1 violation (checked 1 file).
+
+=head1 SEE ALSO
+
+L<Puff>, L<Puff::Rule>, L<Puff::Test>.
+
+=cut

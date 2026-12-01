@@ -56,7 +56,10 @@ __END__
 
 =head1 SYNOPSIS
 
+A complete rule that rewrites C<FIXME> comments as C<TODO>:
+
     package Local::Rule::NoFixme;
+
     use v5.36;
     use parent 'Puff::Rule';
 
@@ -64,32 +67,85 @@ __END__
     sub summary    {'Use TODO instead of FIXME'}
     sub applies_to {'PPI::Token::Comment'}
     sub fix_safety {'safe'}
+    sub options    { { keyword => 'FIXME' } }
+
+    sub explanation {
+        return <<~'END';
+            This project marks open work with TODO. A FIXME comment is reported
+            and the fix rewrites it as TODO. The word to look for can be changed
+            with the `keyword` option.
+            END
+    }
 
     sub check ( $self, $elem, $doc ) {
-        return unless $elem->content =~ /\bFIXME\b/;
-        return $self->violation( $elem, message => 'Use TODO instead of FIXME' );
+        my $keyword = $self->option('keyword');
+        return unless $elem->content =~ /\b\Q$keyword\E\b/;
+        return $self->violation( $elem, message => "Use TODO instead of $keyword" );
     }
 
     sub fix ( $self, $violation, $fix ) {
-        my $elem = $violation->element;
-        return 0 unless $elem->content =~ /\bFIXME\b/;
+        my $elem    = $violation->element;
+        my $keyword = $self->option('keyword');
+        return 0 unless $elem->content =~ /\b\Q$keyword\E\b/;
+
         my $start = $fix->source->start_of($elem) + $-[0];
-        $fix->replace_range( $start, $start + 5, 'TODO' );
+        $fix->replace_range( $start, $start + length $keyword, 'TODO' );
         return 1;
     }
+
+    1;
 
 =head1 DESCRIPTION
 
 Every puff rule is a subclass of Puff::Rule. The engine parses each file
 with L<PPI>, finds the elements each rule asks for with C<applies_to>, calls
 C<check> on each one and collects the violations. When fixing, it calls
-C<fix> for the violations that are fixable in the current fix mode. See the
-README for how to load your own rules (the C<rule-paths> setting) and how to
-test them.
+C<fix> for the violations that are fixable in the current fix mode.
 
 A rule is stateless between files: the engine creates one object per run
 and calls C<check> and C<fix> on it for every file, so do not keep
 per-file data in the object.
+
+=head1 LOADING YOUR RULES
+
+Put the module in a directory and point C<rule-paths> at it (a relative
+path is relative to the config file; an absolute path also works). This
+also enables the C<X> rules, because only C<S> and C<B> are enabled by
+default:
+
+    # .puff.toml
+    rule-paths    = ["xt/puff-rules"]
+    extend-select = ["X"]
+
+    [rules.X001]
+    keyword = "FIXME"
+
+puff loads every F<.pm> file under C<rule-paths> and treats each package
+that inherits from Puff::Rule as a rule. With that config, C<puff rules>
+lists the new rule:
+
+    $ puff rules
+    S001   unsafe  rand/srand is not cryptographically secure
+    S002   unsafe  Use three-argument open
+    S003   unsafe  Use a lexical filehandle instead of a bareword
+    X001   safe    Use TODO instead of FIXME
+    P001   none    suppression comment must list codes
+
+Given this F<lib/a.pl>:
+
+    # FIXME: tidy up
+    print 1;      # FIXME later
+
+C<puff check> reports both comments:
+
+    $ puff check
+    lib/a.pl:1:1: X001 Use TODO instead of FIXME [*]
+    lib/a.pl:2:15: X001 Use TODO instead of FIXME [*]
+    Found 2 violations (checked 1 file).
+    2 fixable with --fix
+
+Rules that ship with puff live under F<lib/Puff/Rule/> and are found
+automatically. To test a rule, see L<Puff::Test>.
 
 =head1 METHODS TO OVERRIDE
 
@@ -186,6 +242,18 @@ leave no fixable violation of the same rule behind, or the loop will run to
 its limit of 10 passes and report an error.
 
 The default C<fix> returns false.
+
+=head2 new
+
+    sub new ( $class, %args ) {
+        my $self = $class->SUPER::new(%args);
+        die "rules.X001.keyword must be a word\n" unless $self->option('keyword') =~ /\A\w+\z/;
+        return $self;
+    }
+
+The engine calls C<< $class->new( options => \%configured ) >> once per
+run. Override it only to check option values or to compute something from
+them, and call C<SUPER::new>.
 
 =head1 METHODS TO CALL
 

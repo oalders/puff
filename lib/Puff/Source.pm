@@ -115,4 +115,48 @@ lone CR line endings); the engine does not fix such files.
 
 PPI must be given exactly C<< $source->text >> for offsets to line up.
 
+
+=head1 METHODS
+
+A rule's C<fix> reaches the source through C<< $fix->source >>, mostly for
+C<start_of> and C<end_of>.
+
+=head2 start_of
+
+    my $offset = $source->start_of($elem);
+
+The character offset where a PPI element starts.
+
+=head2 end_of
+
+The character offset just after a PPI element ends.
+
+=head2 offset_of_location
+
+    my $offset = $source->offset_of_location( $line, $rowchar );
+
+The character offset of a PPI C<(line, rowchar)> location.
+
+=head2 text
+
+The decoded text.
+
+=head2 has_cr
+
+True when the text contains a carriage return.
+
+=head2 encoding
+
+C<UTF-8> or C<ISO-8859-1>: the encoding the text was read in.
+
+=head2 from_file
+
+=head2 from_string
+
+=head2 encode
+
+=head2 write_file
+
+Constructors and output, used by the engine.
+
 =cut

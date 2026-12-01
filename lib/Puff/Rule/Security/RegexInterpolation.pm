@@ -943,7 +943,7 @@ replacement of C<s///> and patterns with C<'> delimiters are not looked at.
 
 Some variables are skipped on heuristics that guess the value is a pattern
 or not input. The guesses can be wrong, so the skips can hide real
-injection: S019 is not a complete detector. Skipped:
+injection: C<S019> is not a complete detector. Skipped:
 
 =over
 

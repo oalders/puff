@@ -53,7 +53,8 @@ sub delete ( $self, $elem ) {
     $self->_add( $src->start_of($elem), $src->end_of($elem), '' );
 }
 
-package Puff::Fix::Decline;
+package    # hide from PAUSE: only thrown by Puff::Fix->decline
+    Puff::Fix::Decline;
 
 use v5.36;
 
@@ -89,5 +90,11 @@ object (C<message> returns the text; it stringifies to it). The engine
 treats that as the rule declining to fix the violation: no error, the
 file's other fixes still apply. Any other exception from a rule's C<fix> is
 an error.
+
+
+The methods a rule's C<fix> calls are documented in
+L<Puff::Rule/"Puff::Fix object">; C<new> and C<edits> are for the engine.
+
+=for Pod::Coverage new edits source decline replace_range replace insert_before insert_after delete
 
 =cut
