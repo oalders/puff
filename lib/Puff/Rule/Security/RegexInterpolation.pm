@@ -28,8 +28,8 @@ sub explanation {
         The rule reports a scalar variable (`$x`, `${x}`, `$$x`,
         `$x->{k}`, `$h{k}`, `$x->[0]` and the like) interpolated into the
         pattern of `m//`, `//`, `s///`, `qr//` or a `split` regex, outside
-        `\Q...\E`. `${x}` ends at its closing brace: in `${x}{k}` and
-        `${x}[0]` only `${x}` is the variable.
+        `\Q...\E`, each at its own position. `${x}` ends at its closing
+        brace: in `${x}{k}` and `${x}[0]` only `${x}` is the variable.
 
         It does not report the replacement side of `s///`, a pattern with
         `'` delimiters (`m'...'`), which does not interpolate, or a
@@ -52,7 +52,8 @@ sub explanation {
           right-hand side. The search goes from the innermost enclosing
           block outwards, taking the latest declaration before the regex,
           and counts `my`, `our` and `state` (list forms included), `for
-          my $v` loop variables and sub signature parameters. So an inner
+          my $v` loop variables, sub signature parameters and `catch ($e)`
+          variables. So an inner
           `my $x = shift`, `for my $x (...)`, `sub f ($x)` or `my ($x) =
           @_` hides an outer `my $x = qr/.../`, but `for my ($k, $x)
           (...)`, over several variables at a time, does not. For a

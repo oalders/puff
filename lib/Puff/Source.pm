@@ -115,7 +115,6 @@ lone CR line endings); the engine does not fix such files.
 
 PPI must be given exactly C<< $source->text >> for offsets to line up.
 
-
 =head1 METHODS
 
 A rule's C<fix> reaches the source through C<< $fix->source >>, mostly for
@@ -151,12 +150,18 @@ C<UTF-8> or C<ISO-8859-1>: the encoding the text was read in.
 
 =head2 from_file
 
+Reads and decodes C<$path>. Used by the engine, as are the methods below.
+
 =head2 from_string
+
+Wraps already-decoded text, as UTF-8.
 
 =head2 encode
 
+C<$text> as bytes in the original encoding, BOM included.
+
 =head2 write_file
 
-Constructors and output, used by the engine.
+Writes C<$text> to C<$path> as described above.
 
 =cut

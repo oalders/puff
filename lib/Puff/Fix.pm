@@ -91,7 +91,6 @@ treats that as the rule declining to fix the violation: no error, the
 file's other fixes still apply. Any other exception from a rule's C<fix> is
 an error.
 
-
 The methods a rule's C<fix> calls are documented in
 L<Puff::Rule/"Puff::Fix object">; C<new> and C<edits> are for the engine.
 

@@ -53,6 +53,9 @@ sub explanation {
 
         There is no fix: whether the block's value matters, and how to write
         the loop, is a choice for a person.
+
+        This rule is not selected by default. Turn it on with `--select R` or
+        `extend-select = ["R"]`.
         END
 }
 

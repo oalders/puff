@@ -22,7 +22,8 @@ sub explanation {
         unpredictable: the hash only hides inputs that an attacker can guess
         or enumerate. A session ID, password-reset token, CSRF token, nonce
         or salt built this way, such as `md5_hex( time . $$ . rand )`, can be
-        brute forced (CWE-340, CWE-338).
+        brute forced (CWE-340, CWE-338). Several CPAN session modules made
+        guessable session IDs this way.
 
         The rule reports md2, md4, md5 and sha* functions (from Digest::MD5,
         Digest::SHA, Crypt::Digest and the like, with any `_hex`, `_base64`,
@@ -39,6 +40,9 @@ sub explanation {
         or Crypt::SysRandom's `random_bytes`. When the hash is a cache key or
         a unique file name with no security role, suppress the violation:
         `# puff: ignore S010`. There is no fix.
+
+        It covers Perl::Critic::Policy::Security::RandBytesFromHash, except
+        that a `join` on its own is not reported.
         END
 }
 

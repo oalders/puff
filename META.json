@@ -760,31 +760,6 @@
             "version" : "0.58"
          },
          {
-            "class" : "Dist::Zilla::Plugin::Git::GatherDir",
-            "config" : {
-               "Dist::Zilla::Plugin::GatherDir" : {
-                  "exclude_filename" : [
-                     "Install",
-                     "LICENSE",
-                     "META.json",
-                     "Makefile.PL",
-                     "README.md",
-                     "cpanfile"
-                  ],
-                  "exclude_match" : [],
-                  "include_dotfiles" : 0,
-                  "prefix" : "",
-                  "prune_directory" : [],
-                  "root" : "."
-               },
-               "Dist::Zilla::Plugin::Git::GatherDir" : {
-                  "include_untracked" : 0
-               }
-            },
-            "name" : "@Author::OALDERS/Git::GatherDir",
-            "version" : "2.052"
-         },
-         {
             "class" : "Dist::Zilla::Plugin::CopyFilesFromRelease",
             "config" : {
                "Dist::Zilla::Plugin::CopyFilesFromRelease" : {
@@ -1039,23 +1014,33 @@
             "version" : "2.052"
          },
          {
+            "class" : "Dist::Zilla::Plugin::Git::GatherDir",
+            "config" : {
+               "Dist::Zilla::Plugin::GatherDir" : {
+                  "exclude_filename" : [
+                     "Install",
+                     "LICENSE",
+                     "META.json",
+                     "Makefile.PL",
+                     "README.md"
+                  ],
+                  "exclude_match" : [],
+                  "include_dotfiles" : 0,
+                  "prefix" : "",
+                  "prune_directory" : [],
+                  "root" : "."
+               },
+               "Dist::Zilla::Plugin::Git::GatherDir" : {
+                  "include_untracked" : 0
+               }
+            },
+            "name" : "Git::GatherDir",
+            "version" : "2.052"
+         },
+         {
             "class" : "Dist::Zilla::Plugin::Prereqs::FromCPANfile",
             "name" : "Prereqs::FromCPANfile",
             "version" : "0.08"
-         },
-         {
-            "class" : "Dist::Zilla::Plugin::GatherFile",
-            "config" : {
-               "Dist::Zilla::Plugin::GatherFile" : {
-                  "filenames" : [
-                     "/home/olaf/.worktree/puff/2026-12-01/fix-103/cpanfile"
-                  ],
-                  "prefix" : "",
-                  "root" : "."
-               }
-            },
-            "name" : "GatherFile",
-            "version" : "6.037"
          },
          {
             "class" : "Dist::Zilla::Plugin::MetaProvides::Package",

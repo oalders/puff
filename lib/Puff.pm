@@ -38,7 +38,9 @@ puff is a linter and fixer for Perl, inspired by Python's ruff. Each rule
 has a short stable code (such as C<S002>), can carry an automatic fix, and
 says how safe that fix is. Adding a rule takes one small module and a few
 fixture files. It parses files with L<PPI> and never runs the code it
-checks.
+checks. A F<.puff.toml> that sets C<rule-paths> does make puff load and
+run the rule modules it names; see L<puff/"rule-paths runs code">, and use
+C<--no-config> on code you do not trust.
 
 By default puff runs the security (C<S>) and likely-bug (C<B>) rules, except
 C<S018>, C<S019>, C<S020>, C<B007>, C<B008>, C<B009> and C<B010>, which you
@@ -137,7 +139,7 @@ changes nothing for them. Look at C<--diff --unsafe-fixes> first.
     T001  OkCompare              unsafe  Use is/isnt instead of ok with eq, ==, ne or !=
     R001  UnlessElse             safe    Use if/else instead of unless/else
     R002  VoidMap                none    map or grep in void context
-    P001  (built in)             none    Suppression comment must list codes
+    P001  (built in)             none    suppression comment must list codes
 
 C<T001>'s fix is safe for C<eq> with L<Test::More>, and unsafe otherwise.
 C<puff rule CODE> prints a rule's full explanation: what it reports, what

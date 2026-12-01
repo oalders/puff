@@ -26,7 +26,9 @@ puff is a linter and fixer for Perl, inspired by Python's ruff. Each rule
 has a short stable code (such as `S002`), can carry an automatic fix, and
 says how safe that fix is. Adding a rule takes one small module and a few
 fixture files. It parses files with [PPI](https://metacpan.org/pod/PPI) and never runs the code it
-checks.
+checks. A `.puff.toml` that sets `rule-paths` does make puff load and
+run the rule modules it names; see ["rule-paths runs code" in puff](https://metacpan.org/pod/puff#rule-paths-runs-code), and use
+`--no-config` on code you do not trust.
 
 By default puff runs the security (`S`) and likely-bug (`B`) rules, except
 `S018`, `S019`, `S020`, `B007`, `B008`, `B009` and `B010`, which you
@@ -119,7 +121,7 @@ changes nothing for them. Look at `--diff --unsafe-fixes` first.
     T001  OkCompare              unsafe  Use is/isnt instead of ok with eq, ==, ne or !=
     R001  UnlessElse             safe    Use if/else instead of unless/else
     R002  VoidMap                none    map or grep in void context
-    P001  (built in)             none    Suppression comment must list codes
+    P001  (built in)             none    suppression comment must list codes
 
 `T001`'s fix is safe for `eq` with [Test::More](https://metacpan.org/pod/Test%3A%3AMore), and unsafe otherwise.
 `puff rule CODE` prints a rule's full explanation: what it reports, what

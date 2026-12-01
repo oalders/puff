@@ -35,6 +35,9 @@ sub explanation {
         subs are imported: when the word is really a function call (an
         imported `with Some::Role`, say), the arrow form changes what the
         code does.
+
+        Based on Perl::Critic::Policy::Dynamic::NoIndirect, which compiles
+        the code under indirect.pm; this rule reads the source instead.
         END
 }
 

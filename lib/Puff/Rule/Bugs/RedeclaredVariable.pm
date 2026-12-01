@@ -30,7 +30,9 @@ sub explanation {
         different variables. `our $x` twice is reported only in the same
         package; in different packages it names different globals, as with
         `our $VERSION` in each package of a file. `local` is not a
-        declaration. There is no fix.
+        declaration, but the variable of `try { } catch ($e) { }` is; a
+        prototype such as `($$)` declares nothing. Code in a string `eval`
+        is not seen. There is no fix.
 
         Not selected by default, not even by `--select B`: enable it by its
         exact code (`--extend-select B007`) or with `ALL`.

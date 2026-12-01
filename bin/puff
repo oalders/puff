@@ -27,9 +27,11 @@ command; see L<Puff> for an overview and the list of rules.
 Directories are searched recursively for F<*.pl>, F<*.pm>, F<*.t> and
 F<*.psgi> files, and for files with no C<.> in their name (such as
 F<bin/tool>) whose first line is a Perl shebang (C<#!/usr/bin/perl -w>,
-C<#!/usr/bin/env perl>). Unreadable and binary files, and directories that
-cannot be opened, are skipped silently; symlinked directories are not
-followed. A file named on the command line is always checked.
+or C<#!/usr/bin/env perl> with C<env> options such as C<-S> allowed); only
+the first 256 bytes are read. Unreadable and binary files, and
+directories that cannot be opened, are skipped silently; symlinked
+directories are not followed. A file named on the command line is always
+checked.
 
 =head1 OUTPUT
 
@@ -70,11 +72,13 @@ C<--statistics> prints one line per rule instead of one per violation:
 In text output and error messages, control characters are escaped as
 C<\xHH> and bidi and other invisible characters (such as U+202E) as
 C<\x{HHHH}>, so a message that quotes your source cannot hide or reorder
-what you see. A C<--diff> is not escaped, because it is file content meant
-for C<patch>; when it holds such a character, puff warns on STDERR, so view
-it with a pager such as C<less>. A rule's summary and explanation are not
-escaped either: they come from the rule's code, so only load rules you
-trust.
+what you see. A violation message is one line, so a newline in it shows as
+C<\x0A>; an error of several lines keeps its newlines and indents every
+line after the first. A C<--diff> is not escaped, because it is file
+content meant for C<patch>; when it holds such a character, puff warns on
+STDERR, so view it with a pager such as C<less>. A rule's summary and
+explanation are not escaped either: they come from the rule's code, so
+only load rules you trust.
 
 =head1 OPTIONS FOR check
 
@@ -115,7 +119,8 @@ L</"JSON LINES OUTPUT">.
 =item --show-files
 
 List the files that would be checked, one per line, and check nothing.
-Plain paths, whatever C<--output-format> says.
+Plain paths, and C<--statistics> does not apply, whatever
+C<--output-format> says.
 
 =item --statistics
 
@@ -152,16 +157,16 @@ error too. To select no rules, put C<select = []> in the config file.
 
 =over
 
-=item 0
+=item C<0>
 
 No violations remain.
 
-=item 1
+=item C<1>
 
 Violations remain (after fixing, if you asked for fixes), or C<--diff>
 would change something.
 
-=item 2
+=item C<2>
 
 A usage, config or rule-loading error; a file that cannot be read or
 parsed; or a fix that failed. The failing file is left unchanged, the error
@@ -231,8 +236,9 @@ STDERR.
 
 Always the last line of a run that does not crash outright, with the
 C<exit_code>. If puff dies part way it still prints C<done> with
-C<"exit_code":2> and an C<error>. A stream without C<done> means puff was
-killed: treat it as a failure.
+C<"exit_code":2> and an C<error>: the message puff prints to STDERR, not
+escaped. A stream without C<done> means puff was killed: treat it as a
+failure.
 
 =back
 
@@ -245,7 +251,17 @@ treat them as untrusted data.
 Every fix is either safe or unsafe. A safe fix does not change what the
 program does; an unsafe fix can change behaviour, so review it.
 C<puff check --fix> applies safe fixes only; add C<--unsafe-fixes> (or set
-C<unsafe-fixes = true>) to apply both. Look before writing anything:
+C<unsafe-fixes = true>) to apply both. The default security rules are all
+unsafe, so plain C<--fix> changes nothing for them:
+
+    $ puff check --fix
+    lib/Demo.pm:5:5: S002 Use three-argument open [**]
+    lib/Demo.pm:5:5: S003 Bareword filehandle FH; use a lexical filehandle [**]
+    Found 2 violations (checked 1 file).
+    2 more fixable with --unsafe-fixes
+    Fixed 0 violations in 0 files.
+
+Look before writing anything:
 
     $ puff check --diff --unsafe-fixes
     --- a/lib/Demo.pm

@@ -121,8 +121,9 @@ default:
     keyword = "FIXME"
 
 puff loads every F<.pm> file under C<rule-paths> and treats each package
-that inherits from Puff::Rule as a rule. With that config, C<puff rules>
-lists the new rule:
+that inherits from Puff::Rule as a rule. Those files are loaded and run
+with your privileges; see L<puff/"rule-paths runs code">. With that
+config, C<puff rules> lists the new rule:
 
     $ puff rules
     S001   unsafe  rand/srand is not cryptographically secure
@@ -301,7 +302,7 @@ privilege.
 
 It dies if the element has no location.
 
-=head1 Puff::Fix object
+=head2 Puff::Fix object
 
 The C<$fix> passed to C<fix> records edits. An edit replaces a range of
 the file's text; offsets are character offsets, with the end exclusive.
@@ -348,7 +349,7 @@ check.
 All the edits recorded in one C<fix> call are applied together or not at
 all.
 
-=head1 Puff::Violation object
+=head2 Puff::Violation object
 
 C<check> returns these; C<fix> receives one. Methods: C<rule>, C<code>,
 C<element> (the PPI element), C<line> and C<column> (1-based, in

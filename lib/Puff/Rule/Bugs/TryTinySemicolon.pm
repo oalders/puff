@@ -36,6 +36,8 @@ sub explanation {
 
         Option `modules` (default `["Try::Tiny", "Try::Catch"]`): modules
         whose `try` is a function. Add your own wrappers here.
+
+        Based on Perl::Critic::Policy::TryTiny::RequireBlockTermination.
         END
 }
 
