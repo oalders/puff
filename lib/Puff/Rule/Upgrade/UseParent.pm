@@ -39,8 +39,9 @@ sub explanation {
         Classes that rely on `fields` inheritance need `use base`.
 
         This rule is not selected by default. Turn it on with `--select U` or
-        `extend-select = ["U"]`. Based on
-        Perl::Critic::Policy::Tics::ProhibitUseBase.
+        `extend-select = ["U"]`.
+
+        Based on Perl::Critic::Policy::Tics::ProhibitUseBase.
         END
 }
 

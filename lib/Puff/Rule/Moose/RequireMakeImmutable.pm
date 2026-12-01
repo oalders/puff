@@ -38,8 +38,9 @@ sub explanation {
         modules here.
 
         This rule is not selected by default. Turn it on with `--select M` or
-        `extend-select = ["M"]`. Based on
-        Perl::Critic::Policy::Moose::RequireMakeImmutable.
+        `extend-select = ["M"]`.
+
+        Based on Perl::Critic::Policy::Moose::RequireMakeImmutable.
         END
 }
 

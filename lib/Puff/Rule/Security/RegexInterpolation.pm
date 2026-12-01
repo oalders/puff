@@ -53,16 +53,15 @@ sub explanation {
           block outwards, taking the latest declaration before the regex,
           and counts `my`, `our` and `state` (list forms included), `for
           my $v` loop variables, sub signature parameters and `catch ($e)`
-          variables. So an inner
-          `my $x = shift`, `for my $x (...)`, `sub f ($x)` or `my ($x) =
-          @_` hides an outer `my $x = qr/.../`, but `for my ($k, $x)
-          (...)`, over several variables at a time, does not. For a
-          global with no declaration, a qualifying assignment `$x =
-          qr/.../;` (or `local $x = qr/.../;`) in an earlier statement
-          of the same or an enclosing block (or the file) is needed
-          instead. Either way the file must write the name nowhere else:
-          any other assignment (`=`, `.=`, `||=`, `//=`, `&.=` and the
-          like, in any scope, also in a nested list such as `($z, ($x))
+          variables. So an inner `my $x = shift`, `for my $x (...)`, `sub
+          f ($x)` or `my ($x) = @_` hides an outer `my $x = qr/.../`, but
+          `for my ($k, $x) (...)`, over several variables at a time, does
+          not. For a global with no declaration, a qualifying assignment
+          `$x = qr/.../;` (or `local $x = qr/.../;`) in an earlier
+          statement of the same or an enclosing block (or the file) is
+          needed instead. Either way the file must write the name nowhere
+          else: any other assignment (`=`, `.=`, `||=`, `//=`, `&.=` and
+          the like, in any scope, also in a nested list such as `($z, ($x))
           = ...` or a conditional such as `($c ? $a : $x) = ...` or `$c ?
           $x : $a = ...`), `local $x` other than a qualifying `local $x =
           qr/.../;`, a `foreach` loop over it or over a list holding it,
