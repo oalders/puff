@@ -41,8 +41,9 @@ sub explanation {
           constant;
         - `Load` and `LoadFile` of YAML or YAML::XS (by full name, or called
           as functions in a file that loads the module), when the file never
-          sets that module's `$LoadBlessed` to a false constant. Both
-          modules bless objects by default.
+          sets that module's `$LoadBlessed` to a false constant (a `local`
+          counts only in its own block). Both modules bless objects by
+          default.
 
         For data that crosses a trust boundary (a cache other users can
         write, a cookie, a socket, an upload) use JSON, or YAML::XS / YAML::PP

@@ -99,6 +99,9 @@ sub explanation {
         Also, `say` passes its newline through `$\`, so a tied handle whose
         `PRINT` ignores `$\` loses the newline. This is a known caveat of
         the fix being labelled safe.
+
+        This rule is not selected by default. Turn it on with `--select U` or
+        `extend-select = ["U"]`.
         END
 }
 

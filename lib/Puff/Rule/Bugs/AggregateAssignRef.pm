@@ -34,6 +34,10 @@ sub explanation {
         is assigned. That changes what the code does, so it is unsafe, and
         it is offered only when the constructor is the whole right side.
         If you meant the reference, wrap it in parens instead.
+
+        Based on
+        Perl::Critic::Policy::ValuesAndExpressions::ProhibitArrayAssignAref
+        from Perl::Critic::Pulp, extended to hashes and `{...}`.
         END
 }
 

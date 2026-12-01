@@ -262,7 +262,7 @@ with nothing interpolated. C<is_sole_subscript_key($elem)> is true when
 C<$elem> is the only thing inside a C<{...}> subscript, as in C<$h{'key'}>.
 C<command_body($elem)> returns the command text of a backtick or C<qx>
 token without its delimiters and whether it interpolates (C<qx'...'> never
-does), or an empty list for any other token. S008 and S018 both use it, so
+does), or an empty list for any other token. C<S008> and C<S018> both use it, so
 they agree on which commands interpolate.
 
 C<mode_call($elem)> says whether C<$elem> is the whole of a permission-mode
@@ -278,9 +278,9 @@ probably meant as octal: three or four digits, all 0 to 7, or two for
 C<umask>. A literal whose decimal value is a common mode or umask (the
 decimal of 0777, 0755, 0644, 022 and so on, listed in
 C<@Puff::PPIUtil::REAL_DECIMAL_MODES>) is taken as deliberate and is not
-returned: C<mkdir $d, 511> sets 0777 on purpose. B003 skips the mode
-positions (unless its C<strict> option is on), B010 reports the decimal ones,
-and S009 checks both their real value and the octal reading they were
+returned: C<mkdir $d, 511> sets 0777 on purpose. C<B003> skips the mode
+positions (unless its C<strict> option is on), C<B010> reports the decimal ones,
+and C<S009> checks both their real value and the octal reading they were
 probably meant as, so the three agree.
 
 =cut

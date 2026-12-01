@@ -34,6 +34,9 @@ sub explanation {
         the code does. It is unsafe because the rule only sees assignments
         in this file: if the variable can hold a plain string, the modifiers
         do apply and the fix changes the match.
+
+        Based on Perl::Critic::Policy::Bangs::ProhibitUselessRegexModifiers,
+        which checks only `/m` and `/s`.
         END
 }
 

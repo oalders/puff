@@ -82,6 +82,12 @@ __END__
 
 =pod
 
+=begin :prelude
+
+=for test_synopsis my ( $path, $message, $engine_error, $violation );
+
+=end :prelude
+
 =head1 SYNOPSIS
 
     use Puff::Path qw( display_name display_lines display_text display_line );

@@ -37,6 +37,11 @@ sub explanation {
         went on: a parent whose file cannot be loaded, or one declared in
         another file that was loaded earlier, now stops the program.
         Classes that rely on `fields` inheritance need `use base`.
+
+        This rule is not selected by default. Turn it on with `--select U` or
+        `extend-select = ["U"]`.
+
+        Based on Perl::Critic::Policy::Tics::ProhibitUseBase.
         END
 }
 

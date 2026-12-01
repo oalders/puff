@@ -69,6 +69,9 @@ sub explanation {
         variable assigned from a call to one of these (`guard { ... }`,
         `$schema->txn_scope_guard`, `Scope::Guard->new(...)` or File::pushd's
         `pushd $dir`) is not reported.
+
+        Based on Perl::Critic::Policy::Variables::ProhibitUnusedVarsStricter,
+        limited to statement-level declarations.
         END
 }
 

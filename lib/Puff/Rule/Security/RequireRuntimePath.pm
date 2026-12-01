@@ -25,7 +25,7 @@ sub explanation {
         report `do { ... }` blocks.
 
         It is not reported when the same sub (or the file, outside a sub)
-        checks a value against a module-name pattern such as
+        checks a value against an anchored module-name pattern such as
         `/\A\w+(?:::\w+)*\z/`. Load classes with Module::Runtime's
         `require_module`, which checks the name, after checking it against
         an allowlist. There is no fix.

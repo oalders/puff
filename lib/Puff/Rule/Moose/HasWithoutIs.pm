@@ -37,6 +37,9 @@ sub explanation {
         Not reported: `has '+name' => (...)`, which changes an inherited
         attribute, and a `has` whose name or options are not literal (a
         variable, `%opts`, `@args`, or a function call). There is no fix.
+
+        This rule is not selected by default. Turn it on with `--select M` or
+        `extend-select = ["M"]`.
         END
 }
 

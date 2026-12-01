@@ -19,12 +19,12 @@ sub explanation {
         their own code (CWE-95, eval injection). Block eval, `eval { ... }`,
         only catches exceptions and is not reported.
 
-        The rule reports `eval EXPR` unless EXPR is a single string with
-        nothing interpolated in it: '...', q{...}, a "..." or qq{...} string
-        with no $ or @, or a heredoc with no $ or @. A constant string, such
-        as the `eval "use Foo; 1"` idiom for loading an optional module,
-        cannot be injected into. `eval` with no argument evaluates $_ and is
-        reported.
+        The rule reports `eval EXPR` (and `CORE::eval EXPR`) unless EXPR is
+        a single string with nothing interpolated in it: '...', q{...}, a
+        "..." or qq{...} string with no $ or @, or a heredoc with no $ or @.
+        A constant string, such as the `eval "use Foo; 1"` idiom for loading
+        an optional module, cannot be injected into. `eval` with no argument
+        evaluates $_ and is reported.
 
         There is no fix. To load a module whose name is only known at runtime,
         use Module::Runtime's require_module; to run code chosen at runtime,
