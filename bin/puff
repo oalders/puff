@@ -398,6 +398,11 @@ that repository's tests. Do not run puff on code you do not trust without
 C<--no-config>, which ignores the config file and so loads no rules from
 it.
 
+puff prints a notice on STDERR for each C<rule-paths> directory before
+loading it. The notice is informational only: the code it announces runs
+right after it and could hide it, and STDERR may go unseen in an editor or
+CI. C<--no-config> remains the protection.
+
 =head1 SUPPRESSIONS
 
 Silence a rule on one line with a comment on that line:
