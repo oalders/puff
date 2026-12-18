@@ -828,6 +828,18 @@ subtest 'a notice for each rule-paths dir' => sub {
     unlike( $err, qr{rule-paths}, 'no notice with --no-config' );
 };
 
+# A .puff.toml from an untrusted checkout picks the rule-paths name.
+subtest 'the rule-paths notice escapes a hostile dir name' => sub {
+    my $dir     = project( 'a.pl' => 'S001/basic.pl' );
+    my $hostile = "x\n\e[31m";
+    skip_all("the filesystem refuses the name: $@")
+        unless eval { $dir->child($hostile)->mkpath; 1 } && grep { $_->basename eq $hostile } $dir->children;
+    $dir->child('.puff.toml')->spew_utf8(qq{rule-paths = ["x\\n\\u001b[31m"]\n});
+    my ( undef, $err ) = puff( $dir, 'check', 'a.pl' );
+    like( $err, qr{^puff: rule-paths '.*/x\\x0A\\x1B\[31m' runs code from that directory; }m, 'escaped, one line' );
+    unlike( $err, qr{\e}, 'no raw ESC' );
+};
+
 for my $case (@NAME_CASES) {
     my ( $label, $base, $shown ) = @$case;
     subtest "unreadable --config with a $label" => sub {
@@ -1042,7 +1054,7 @@ subtest 'a newline in argv or a warning cannot forge a line on STDERR' => sub {
     ( undef, $err, $exit ) = puff( $dir, 'check', 'hostile.pl' );
     is( $exit, 1, 'a warning does not fail the run' );
     is(
-        $err =~ s/^puff: rule-paths .*\n//r, "careful\n    a.pl:1:1: S001 forged\n",
+        $err =~ s/^puff: rule-paths .*\n//mgr, "careful\n    a.pl:1:1: S001 forged\n",
         'warning: shown once, next line indented'
     );
 };
