@@ -30,7 +30,9 @@ sub explanation {
         different variables. `our $x` twice is reported only in the same
         package; in different packages it names different globals, as with
         `our $VERSION` in each package of a file. `local` is not a
-        declaration. There is no fix.
+        declaration, but the variable of `try { } catch ($e) { }` is; a
+        prototype such as `($$)` declares nothing. Code in a string `eval`
+        is not seen. There is no fix.
 
         Not selected by default, not even by `--select B`: enable it by its
         exact code (`--extend-select B007`) or with `ALL`.
@@ -64,7 +66,7 @@ Scopes are blocks, the file, and each compound statement for the variables
 declared in its condition or loop header, so C<if ( my $x = ... ) { }
 elsif ( my $x = ... ) { }> is reported. A sub's signature parameters belong
 to its body, so C<sub f ($x) { my $x }> is reported here rather than by
-B008; likewise a C<catch ($e)> variable belongs to its catch block. Sigils
+C<B008>; likewise a C<catch ($e)> variable belongs to its catch block. Sigils
 matter: C<$x>, C<@x> and C<%x> are different. C<local> is ignored. Two
 C<our> declarations of one name are reported only in the same package, so
 C<our $VERSION> in each of two packages in one file is fine. Code in string

@@ -1,0 +1,7 @@
+Revision history for Puff
+
+{{$NEXT}}
+    - First release: a Perl linter and fixer, inspired by ruff, with
+      security, likely-bug, style, Moose, upgrade, builtin, test and
+      readability rules, safe and unsafe fixes, and text, JSON and JSON
+      Lines output.

@@ -198,7 +198,7 @@ same way there.
 
 =head1 BOUNDARY WITH S008
 
-S008 (L<Puff::Rule::Security::ShellCommand>) reports a one-string command
+C<S008> (L<Puff::Rule::Security::ShellCommand>) reports a one-string command
 built at runtime: an interpolating string, a variable or a concatenation,
 even of constants such as C<'ls ' . '*'>. This rule takes only a single
 constant string. Both decide whether a backtick or C<qx>

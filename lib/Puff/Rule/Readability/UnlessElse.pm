@@ -35,7 +35,11 @@ sub explanation {
         clear which block it belongs to, or when the statement contains a
         heredoc, whose body would not move with its block.
 
-        `... unless X;` with no else is not reported.
+        A block `unless` without `else`, and `... unless X;`, are not
+        reported.
+
+        This rule is not selected by default. Turn it on with `--select R` or
+        `extend-select = ["R"]`.
         END
 }
 

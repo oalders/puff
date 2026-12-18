@@ -4,7 +4,7 @@ use Test2::V0;
 use lib 't/lib';
 use TestCommand qw( run_capture );
 
-# Checks the example rule in the README ("Writing a rule"). The README shows
+# Checks the example rule in the Puff::Rule POD, which shows
 # t/lib-rules/NoFixme.pm verbatim, so this test keeps the example working.
 
 use Cwd        qw( getcwd );
@@ -30,7 +30,7 @@ my $dir    = tempdir();
 my $config = sprintf qq{rule-paths = ["%s"]\nextend-select = ["X"]\n}, $RULE->parent;
 $dir->child('.puff.toml')->spew_utf8($config);
 $dir->child('a.pl')->spew_utf8("# FIXME: tidy\nprint 1;      # FIXME later\n");
-my $readme = $root->child('README.md')->slurp_utf8;
+my $pod = $root->child(qw( lib Puff Rule.pm ))->slurp_utf8;
 
 my ( $out, $exit ) = puff( $dir, 'check', 'a.pl' );
 is( $exit, 1, 'violations found' );
@@ -51,13 +51,13 @@ $dir->child('.puff.toml')->spew_utf8( $config . qq{[rules.X001]\nkeyword = "KEEP
 like( $out, qr{^b\.pl:2:1: X001 Use TODO instead of KEEP}m, 'keyword option from [rules.X001]' );
 
 my $indented = join '', map { length $_ > 1 ? "    $_" : $_ } split /^/m, $RULE->slurp_utf8;
-ok( index( $readme, $indented ) >= 0, 'README shows t/lib-rules/NoFixme.pm verbatim' );
+ok( index( $pod, $indented ) >= 0, 'Puff::Rule POD shows t/lib-rules/NoFixme.pm verbatim' );
 
-# The README's sample lib/a.pl and the `puff check` output it shows.
-subtest 'README sample output' => sub {
-    my ($sample) = $readme =~ /Given this `lib\/a\.pl`:\n\n((?:    .*\n)+)/ or return fail('sample a.pl in README');
-    my ($shown)  = $readme =~ /\n    \$ puff check\n((?:    .*\n)+)\nThe points/
-        or return fail('sample output in README');
+# The POD's sample lib/a.pl and the `puff check` output it shows.
+subtest 'POD sample output' => sub {
+    my ($sample) = $pod =~ /Given this F<lib\/a\.pl>:\n\n((?:    .*\n)+)/ or return fail('sample a.pl in POD');
+    my ($shown)  = $pod =~ /\n    \$ puff check\n((?:    .*\n)+)\nRules that ship/
+        or return fail('sample output in POD');
     s/^    //mg for $sample, $shown;
 
     my $proj = tempdir();
@@ -65,11 +65,11 @@ subtest 'README sample output' => sub {
     $proj->child( 'lib', 'a.pl' )->spew_utf8($sample);
     $proj->child('.puff.toml')->spew_utf8($config);
     my ( $got, $code ) = puff( $proj, 'check' );
-    is( $got, $shown, 'README output matches a real run' );
+    is( $got, $shown, 'POD output matches a real run' );
     is( $code, 1, 'exit 1' );
 };
 
-# The corpus harness, as the README shows it, with the rule loaded from
+# The corpus harness, as Puff::Test shows it, with the rule loaded from
 # rule_paths.
 run_corpus( 'X001', rule_paths => ['t/lib-rules'] );
 

@@ -98,6 +98,41 @@ __END__
 
 =head1 DESCRIPTION
 
+Each rule is tested with fixture files in a corpus directory, by default
+F<t/corpus/CODE/>:
+
+=over
+
+=item * F<NAME.pl> is a fixture. Put C<# expect: CODE> on every line where
+the rule must report a violation. Lines with no comment must report nothing.
+
+=item * F<NAME.fixed.pl> is the text the fixer must produce from F<NAME.pl>
+with unsafe fixes on. If there is none, the fixer must leave the file
+unchanged; this is how declined fixes are covered.
+
+=back
+
+A rule of your own lives outside C<Puff::Rule::>, so tell C<run_corpus>
+where to load it from with C<rule_paths>. For the C<X001> rule in
+L<Puff::Rule>, with fixtures in F<t/corpus/X001/>, the whole test file is:
+
+    use v5.36;
+    use Test2::V0;
+    use Puff::Test qw( run_corpus );
+
+    run_corpus( 'X001', rule_paths => ['xt/puff-rules'] );
+
+    done_testing;
+
+The rules that ship with puff need neither argument: F<t/rule-S001.t> is
+just C<run_corpus('S001')>. Run the tests from the distribution root:
+
+    prove -lr t
+
+=head1 FUNCTIONS
+
+=head2 run_corpus
+
 C<run_corpus($code, %args)> finds the rule with code C<$code> and runs one
 L<Test2::V0> subtest per C<*.pl> file in the corpus directory (skipping
 C<*.fixed.pl>), using only that rule:

@@ -54,6 +54,6 @@ Collects C<# puff: ignore CODES> (this line) and C<# puff: ignore-file CODES>
 C<ignore-file> must be followed by whitespace or the end of the comment
 (C<ignore-foo> is not a suppression). Codes are prefixes: words matching
 C</\A[A-Z]+[0-9]*\z/>; other words are ignored. A comment with no codes
-suppresses nothing and is returned by C<problems> for reporting as P001.
+suppresses nothing and is returned by C<problems> for reporting as C<P001>.
 
 =cut

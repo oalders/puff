@@ -55,6 +55,9 @@ sub explanation {
         `builder => sub { ... }`, Moose's `builder => 1` (a method named
         `1`), and a `has` whose name or options are not literal. There is
         no fix.
+
+        This rule is not selected by default. Turn it on with `--select M` or
+        `extend-select = ["M"]`.
         END
 }
 

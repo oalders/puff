@@ -160,6 +160,12 @@ __END__
 
 =pod
 
+=begin :prelude
+
+=for test_synopsis use v5.36;
+
+=end :prelude
+
 =head1 SYNOPSIS
 
     my $config = Puff::Config->load(
@@ -201,7 +207,9 @@ configured ones; C<unsafe_fixes> overrides.
 The project root: the directory holding the config file that was read, or
 the current directory when none was. Resolved with C<realpath>.
 
-=head2 is_excluded($relpath, $base = '')
+=head2 is_excluded
+
+    my $skip = $config->is_excluded( $relpath, $base );
 
 C<$relpath> is a path relative to the directory being searched, and
 C<$base> is that directory relative to L</root> (C<''> for the root itself,

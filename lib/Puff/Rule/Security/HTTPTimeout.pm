@@ -86,9 +86,11 @@ sub explanation {
           instead of waiting, so a read or write fails unless the socket
           is already ready, or a negative one;
         - with a literal timeout longer than `max-timeout` seconds
-          (default 60). For Mojo::UserAgent all three keys are checked;
+          (default 60; it must be a positive, finite number). For
+          Mojo::UserAgent all three keys are checked;
         - with `timeout => undef` for LWP::UserAgent, WWW::Mechanize or
-          HTTP::Tiny, which leaves the default in place.
+          HTTP::Tiny, which leaves the default (180s, or 60s for
+          HTTP::Tiny) in place.
 
         A quoted value is checked when the whole string is a number
         (`'300'`, `'1e9'`); other strings, such as `'10 s'`, are not. A

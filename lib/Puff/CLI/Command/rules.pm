@@ -30,6 +30,6 @@ __END__
 =head1 DESCRIPTION
 
 Lists every loaded rule (code, fix safety and summary), plus the built-in
-P001.
+C<P001>.
 
 =cut

@@ -30,9 +30,13 @@ sub explanation {
         shadows a file-level `my $x` declared before the sub; so do
         anonymous subs. `my $x = $x + 1` inside a block reports the new
         `$x`, which is a classic bug when the outer `$x` was meant. Blocks
-        side by side, such as two subs or two loops, can reuse a name. `$x`,
-        `@x` and `%x` are different variables, and an inner `our` of a name
-        an outer scope declared with `our` is not reported. There is no fix.
+        side by side, such as two subs or two loops, can reuse a name, and a
+        variable is not visible inside its own declaration, so
+        `my $x = do { my $x }` is fine. `$x`, `@x` and `%x` are different
+        variables, and an inner `our` of a name an outer scope declared with
+        `our` is not reported. `local` is not a declaration, a prototype
+        such as `($$)` declares nothing, and code in a string `eval` is not
+        seen. There is no fix.
 
         Not selected by default, not even by `--select B`: enable it by its
         exact code (`--extend-select B008`) or with `ALL`.
@@ -64,7 +68,7 @@ name the file already declared. There is no fix.
 A variable is visible only after its declaration's statement, so
 C<my $x = do { my $x = 1 }> is not reported, while C<my $x = $x + 1> in an
 inner block is: the new C<$x> hides the outer one, which is a common bug.
-Redeclaring a signature parameter in the sub's body is reported by B007,
+Redeclaring a signature parameter in the sub's body is reported by C<B007>,
 since both are in the body's scope. Sigils matter, C<local> is ignored, and
 an inner C<our> of a name an outer scope declared with C<our> is not
 reported (in the same package it names the same global). Code in string

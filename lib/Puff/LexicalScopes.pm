@@ -326,6 +326,12 @@ __END__
 
 =pod
 
+=begin :prelude
+
+=for test_synopsis use v5.36; my ( $symbol_token, $doc );
+
+=end :prelude
+
 =head1 SYNOPSIS
 
     use Puff::LexicalScopes qw( conflicts_at );
@@ -336,7 +342,7 @@ __END__
 
 =head1 DESCRIPTION
 
-The analysis behind B007 (a lexical redeclared in the same scope) and B008
+The analysis behind C<B007> (a lexical redeclared in the same scope) and C<B008>
 (a lexical that shadows one from an enclosing scope).
 
 C<declarations($token)> returns the declarations that C<$token> starts: the

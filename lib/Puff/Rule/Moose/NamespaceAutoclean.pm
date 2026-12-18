@@ -51,6 +51,9 @@ sub explanation {
 
         namespace::autoclean keeps the subs that `use overload` installs,
         so overloading still works with it.
+
+        This rule is not selected by default. Turn it on with `--select M` or
+        `extend-select = ["M"]`.
         END
 }
 

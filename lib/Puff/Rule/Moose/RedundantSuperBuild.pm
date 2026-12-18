@@ -44,6 +44,9 @@ sub explanation {
         class may rely on the call, because any arguments the call changed
         are no longer passed, and because when the call is the last
         statement of the method, the method returns something else.
+
+        This rule is not selected by default. Turn it on with `--select M` or
+        `extend-select = ["M"]`.
         END
 }
 

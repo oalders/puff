@@ -85,6 +85,9 @@ sub explanation {
         comment sits next to the operator. Test2's `is` has no prototype, so
         `@a` would be flattened into its elements; the fix is declined for
         every module to keep it simple.
+
+        This rule is not selected by default. Turn it on with `--select T` or
+        `extend-select = ["T"]`.
         END
 }
 

@@ -28,8 +28,8 @@ sub explanation {
         The rule reports a scalar variable (`$x`, `${x}`, `$$x`,
         `$x->{k}`, `$h{k}`, `$x->[0]` and the like) interpolated into the
         pattern of `m//`, `//`, `s///`, `qr//` or a `split` regex, outside
-        `\Q...\E`. `${x}` ends at its closing brace: in `${x}{k}` and
-        `${x}[0]` only `${x}` is the variable.
+        `\Q...\E`, each at its own position. `${x}` ends at its closing
+        brace: in `${x}{k}` and `${x}[0]` only `${x}` is the variable.
 
         It does not report the replacement side of `s///`, a pattern with
         `'` delimiters (`m'...'`), which does not interpolate, or a
@@ -52,16 +52,16 @@ sub explanation {
           right-hand side. The search goes from the innermost enclosing
           block outwards, taking the latest declaration before the regex,
           and counts `my`, `our` and `state` (list forms included), `for
-          my $v` loop variables and sub signature parameters. So an inner
-          `my $x = shift`, `for my $x (...)`, `sub f ($x)` or `my ($x) =
-          @_` hides an outer `my $x = qr/.../`, but `for my ($k, $x)
-          (...)`, over several variables at a time, does not. For a
-          global with no declaration, a qualifying assignment `$x =
-          qr/.../;` (or `local $x = qr/.../;`) in an earlier statement
-          of the same or an enclosing block (or the file) is needed
-          instead. Either way the file must write the name nowhere else:
-          any other assignment (`=`, `.=`, `||=`, `//=`, `&.=` and the
-          like, in any scope, also in a nested list such as `($z, ($x))
+          my $v` loop variables, sub signature parameters and `catch ($e)`
+          variables. So an inner `my $x = shift`, `for my $x (...)`, `sub
+          f ($x)` or `my ($x) = @_` hides an outer `my $x = qr/.../`, but
+          `for my ($k, $x) (...)`, over several variables at a time, does
+          not. For a global with no declaration, a qualifying assignment
+          `$x = qr/.../;` (or `local $x = qr/.../;`) in an earlier
+          statement of the same or an enclosing block (or the file) is
+          needed instead. Either way the file must write the name nowhere
+          else: any other assignment (`=`, `.=`, `||=`, `//=`, `&.=` and
+          the like, in any scope, also in a nested list such as `($z, ($x))
           = ...` or a conditional such as `($c ? $a : $x) = ...` or `$c ?
           $x : $a = ...`), `local $x` other than a qualifying `local $x =
           qr/.../;`, a `foreach` loop over it or over a list holding it,
@@ -943,7 +943,7 @@ replacement of C<s///> and patterns with C<'> delimiters are not looked at.
 
 Some variables are skipped on heuristics that guess the value is a pattern
 or not input. The guesses can be wrong, so the skips can hide real
-injection: S019 is not a complete detector. Skipped:
+injection: C<S019> is not a complete detector. Skipped:
 
 =over
 

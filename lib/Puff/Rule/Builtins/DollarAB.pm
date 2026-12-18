@@ -33,7 +33,9 @@ sub explanation {
         There is no fix: renaming a variable safely needs every use of it.
 
         This rule is not selected by default. Turn it on with `--select A` or
-        `extend-select = ["A"]`. Based on Perl::Critic::Policy::Community::DollarAB.
+        `extend-select = ["A"]`.
+
+        Based on Perl::Critic::Policy::Community::DollarAB.
         END
 }
 

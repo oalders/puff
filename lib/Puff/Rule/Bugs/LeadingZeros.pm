@@ -47,6 +47,9 @@ sub explanation {
         permission modes and bit masks too. That covers every mode position
         listed above, `mask` values and `->chmod(...)` included, so a mode
         that B010 has fixed is reported again under `strict`.
+
+        Based on
+        Perl::Critic::Policy::ValuesAndExpressions::ProhibitLeadingZeros.
         END
 }
 
