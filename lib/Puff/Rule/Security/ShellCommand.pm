@@ -9,6 +9,9 @@ my %SHELL_FUNCTION = map { $_ => 1 } qw( system exec readpipe CORE::system CORE:
 my %SYSTEM         = map { $_ => 1 } qw( system CORE::system );
 my %LIST_FUNCTION  = map { $_ => 1 } qw( system exec CORE::system CORE::exec );
 
+# A shell or remote shell anywhere (`sudo sh -c ...`) keeps the injection
+my %SHELL_PROGRAM = map { $_ => 1 } qw( sh ash bash dash zsh ksh mksh rbash csh tcsh fish busybox ssh rsh su );
+
 # /a and a leading letter: "$2x" is $2 then x, and "$café" without utf8 is $caf
 my $VARIABLE = qr/\A[\$\@](?:\d+|[A-Za-z_]\w*(?:::\w+)*)\z/a;
 
@@ -72,14 +75,17 @@ sub explanation {
         spaces, a shell metacharacter other than the `$` of a simple variable
         (so `${x}`, `$h{k}`, quotes, backslashes and `2>&1` are declined), a
         `$` not followed by a word character (`"$ x"`, `$$`), a first word of
-        `.` or `exec`, a leading `VAR=` assignment, or an `@` anywhere but a
-        whole `@array` word.
+        `.` or `exec`, a leading `VAR=` assignment, an `@` anywhere but a
+        whole `@array` word, a program that is not a constant word, or a
+        shell or remote shell word such as `sh -c` or `ssh`, since the value
+        would still reach a shell.
         Declined calls are reported as not fixable.
 
         The fix is unsafe because it changes behaviour:
-        - a variable or array element holding several words (`my $opts =
-          '-v -n'`), even inside a word such as `--opt=$v`, arrives as one
-          argument instead of being split;
+        - whitespace in a variable or array element, even inside a word such
+          as `--opt=$v`, is passed through instead of splitting or being
+          stripped: `my $opts = '-v -n'` arrives as one argument, and an
+          unchomped trailing newline stays on the argument;
         - an empty or undef variable arrives as an empty argument instead of
           vanishing;
         - a whole `@array` word passes its elements separately instead of
@@ -179,6 +185,10 @@ sub _replacement ($arg) {
     # string; Perl's exec does not
     my @words = split / +/, $body =~ s/\A +| +\z//gr;
 
+    # A program chosen at runtime may be a shell
+    return if $words[0] =~ /[\$\@]/;
+    return if grep { !/[\$\@]/ && $SHELL_PROGRAM{s{.*/}{}r} } @words;
+
     # An array in a word is joined and then split, so only a whole @array survives
     return if grep { /\@/ && !/$VARIABLE/ } @words;
 
@@ -218,9 +228,12 @@ that is not constant. A leading 0 or 1 in C<system> is the Win32 spawn mode
 The unsafe fix splits a C<system> or C<exec> string of plain words and
 simple variables into a list, so C<system "tar -czf $out $src"> becomes
 C<system 'tar', '-czf', $out, $src>. It declines a string with other shell
-syntax, whitespace other than spaces, or fewer than two words besides whole
-C<@array> words. It is unsafe because a variable or array element, alone or
-inside a word, is no longer split into words, an empty one becomes an empty
+syntax, whitespace other than spaces, fewer than two words besides whole
+C<@array> words, a program that is not a constant word, or a shell or remote
+shell word such as C<sh -c> or C<ssh>, since the value would still reach a
+shell. It is unsafe because whitespace in a variable or array element, alone
+or inside a word, is passed through (several words stay one argument and an
+unchomped trailing newline stays on it), an empty one becomes an empty
 argument, an array's elements are passed separately instead of joined with
 C<$">, and shell syntax in a value (including a first word of C<FOO=1>,
 C<.> or C<exec>) is no longer interpreted.

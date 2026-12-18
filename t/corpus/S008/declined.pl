@@ -1,4 +1,4 @@
-my ( $path, $t, $files, $dest, @list, $x, $cmd, @args, @a, @b );
+my ( $path, $t, $files, $dest, @list, $x, $cmd, @args, @a, @b, $host, $prog );
 system "rm '$path'"; # expect: S008
 system "make $t 2>&1"; # expect: S008
 system "cp @$files $dest"; # expect: S008
@@ -17,3 +17,7 @@ system "cp $::src $x"; # expect: S008
 system # expect: S008
     "cp a
 $x";
+system "sh -c $cmd"; # expect: S008
+system "sudo /bin/sh -c $x"; # expect: S008
+system "ssh $host $x"; # expect: S008
+system "$prog -v"; # expect: S008
