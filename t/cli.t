@@ -816,6 +816,18 @@ subtest 'a rule-paths rule with a bad code' => sub {
     unlike( $err, qr{\e}, 'no raw ESC' );
 };
 
+subtest 'a notice for each rule-paths dir' => sub {
+    my $dir = project( 'a.pl' => 'S001/basic.pl' );
+    $dir->child($_)->mkpath for qw( one two );
+    $dir->child('.puff.toml')->spew_utf8(qq{rule-paths = ["one", "two"]\n});
+    my ( undef, $err ) = puff( $dir, 'check', 'a.pl' );
+    my @notices = $err =~ /^puff: rule-paths '(.*)' runs code from that directory; use --no-config to skip it$/mg;
+    is( \@notices, [ map { $dir->child($_)->absolute->stringify } qw( one two ) ], 'one notice per dir' );
+
+    ( undef, $err ) = puff( $dir, 'check', '--no-config', 'a.pl' );
+    unlike( $err, qr{rule-paths}, 'no notice with --no-config' );
+};
+
 for my $case (@NAME_CASES) {
     my ( $label, $base, $shown ) = @$case;
     subtest "unreadable --config with a $label" => sub {
@@ -1029,7 +1041,10 @@ subtest 'a newline in argv or a warning cannot forge a line on STDERR' => sub {
         ->spew_utf8( $QUOTE_RULE =~ s/(?=my \$string)/warn "careful\\na.pl:1:1: S001 forged\\n";\n    /r );
     ( undef, $err, $exit ) = puff( $dir, 'check', 'hostile.pl' );
     is( $exit, 1, 'a warning does not fail the run' );
-    is( $err, "careful\n    a.pl:1:1: S001 forged\n", 'warning: shown once, next line indented' );
+    is(
+        $err =~ s/^puff: rule-paths .*\n//r, "careful\n    a.pl:1:1: S001 forged\n",
+        'warning: shown once, next line indented'
+    );
 };
 
 subtest 'a file name with U+202E is escaped' => sub {
