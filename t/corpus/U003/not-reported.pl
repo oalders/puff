@@ -48,3 +48,10 @@ $y = $other . ref $x eq 'HASH';
 say 1 if (ref $x) and $y;
 say 1 if (ref $x) ? 1 : 0;
 $y ? ref $x : 0;
+my $t;
+$t = ref $x if $y;
+sub modifier { return ref $x unless $y }
+my @s;
+push @s, ref $x for 1, 2;
+my @l;
+say 1, ref $x for @l;
