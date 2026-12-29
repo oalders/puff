@@ -135,6 +135,7 @@ changes nothing for them. Look at C<--diff --unsafe-fixes> first.
     M005  NamespaceAutoclean     unsafe  Moose sugar left in the namespace
     U001  UseParent              unsafe  use base instead of use parent
     U002  PrintToSay             safe    print with a trailing newline can be say
+    U003  RefUtil                unsafe  ref type check has a Ref::Util function
     A001  DollarAB               none    Do not use $a or $b outside sort and pair functions
     T001  OkCompare              unsafe  Use is/isnt instead of ok with eq, ==, ne or !=
     R001  UnlessElse             safe    Use if/else instead of unless/else

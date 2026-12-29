@@ -7,7 +7,7 @@ use Scalar::Util qw( refaddr );
 
 our @EXPORT_OK = qw(
     is_builtin_call call_args is_constant_string is_sole_subscript_key command_body
-    mode_call decimal_mode
+    mode_call decimal_mode insert_point line_end
 );
 
 my $INTERPOLATES = qr/(?<!\\)(?:\\\\)*[\$\@]/;
@@ -155,6 +155,28 @@ sub decimal_mode ($elem) {
     return $call;
 }
 
+sub insert_point ($statement) {
+    my $last = $statement->schild(-1);
+    return 0 unless $last && $last->isa('PPI::Token::Structure') && $last->content eq ';';
+    my $prev = $statement->previous_token;
+    $prev = $prev->previous_token while $prev && $prev->isa('PPI::Token::Whitespace') && $prev->content !~ /\n/;
+    return 0 if $prev && $prev->content !~ /\n[ \t]*\z/;
+    my $next = $last->next_token;
+    $next = $next->next_token while $next && $next->isa('PPI::Token::Whitespace') && $next->content !~ /\n/;
+    return !$next || $next->isa('PPI::Token::Comment') || $next->isa('PPI::Token::Whitespace') ? 1 : 0;
+}
+
+sub line_end ( $statement, $src ) {
+    return unless insert_point($statement);
+    my $text  = $src->text;
+    my $start = $src->start_of($statement);
+    my $end   = $src->end_of($statement);
+    my $line  = rindex( $text, "\n", $start - 1 ) + 1;
+    my $after = index( $text, "\n", $end );
+    $after = length $text if $after < 0;
+    return ( $after, substr( $text, $line, $start - $line ) );
+}
+
 # call_args, plus f( { ... } ) and f( [...], { ... } ), which PPI parses as
 # a plain statement in the list rather than an expression.
 sub _option_call_args ($word) {
@@ -282,5 +304,12 @@ returned: C<mkdir $d, 511> sets 0777 on purpose. C<B003> skips the mode
 positions (unless its C<strict> option is on), C<B010> reports the decimal ones,
 and C<S009> checks both their real value and the octal reading they were
 probably meant as, so the three agree.
+
+C<insert_point($statement)> is true when a fix can add a line after
+C<$statement>: it ends with C<;>, only whitespace comes before it on its line
+and only a comment after it. C<line_end($statement, $src)> returns the offset
+of the end of that line and the statement's indentation, or an empty list
+when C<insert_point> is false. C<M005> and C<U003> use them to add a C<use>
+line below an existing one.
 
 =cut

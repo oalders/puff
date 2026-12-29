@@ -1,0 +1,35 @@
+use v5.36;
+use Scalar::Util qw( blessed reftype );
+
+my ( $x, $y, $other, %dispatch ) = ( [], 'a', 'HASH' );
+
+my $type = ref $x;
+my $is   = ref $x eq 'HASH';
+say 'class'   if ref $x eq 'My::Class';
+say 'regexp'  if ref $x eq 'Regexp';
+say 'other'   if ref $x eq 'LVALUE' || ref $x eq 'IO' || ref $x eq 'VSTRING';
+say 'lower'   if ref $x eq 'hash';
+say 'var'     if ref $x eq $other;
+say 'heredoc' if ref $x eq <<'END';
+HASH
+END
+$dispatch{ ref $x } = 1;
+$dispatch{ref} = 1;
+say ref $x;
+say lc ref $x;
+say 'shift'  if ref shift @ARGV;
+say 'deref'  if ref $$x;
+say 'refgen' if ref \$x;
+say 'util'   if reftype $x eq 'HASH' || blessed $x;
+say 'method' if $y->ref;
+say 'core'   if CORE::ref $x;
+say $y . ref $x ? 1 : 0;
+say 'cat'    if ref $x . 'y';
+say 'match'  if ref $x =~ /H/;
+say 'sum'    if ref $x + 1;
+say 'bang'   if !ref $x eq 'HASH';
+say 'concat' if ref $x eq 'HA' . 'SH';
+say 'left'   if $y . ref $x eq 'HASH';
+my $value = $y && ref $x;
+if ( my $t = ref $x ) { }
+say 'assign' if $y = ref $x;
