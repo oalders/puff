@@ -47,3 +47,20 @@ sub types ($v) {
 
 sub kind ($v) { return is_ref($v) ? 1 : 0 }    # expect: U003
 sub nested    { return is_plain_arrayref($_[0]->foo( is_plain_hashref($_[1]) )) }    # expect: U003 U003
+
+sub wide ($v) {
+    my ( $s, $t ) = ( q{}, 0 );
+    $s .= is_plain_hashref($v);                  # expect: U003
+    $t ||= is_plain_arrayref($v);                # expect: U003
+    $s .= !is_plain_hashref($v) for 1, 2;         # expect: U003
+    my $ok  = is_plain_hashref($v) if $t;        # expect: U003
+    my $rev = is_plain_hashref($v);              # expect: U003
+    my @l   = ( $t, is_ref($v) ? 1 : 0 );        # expect: U003
+    $t = $y // is_ref($v) ? 1 : 0;               # expect: U003
+    say 1 if (is_ref($v));                       # expect: U003
+    return is_plain_hashref($v) if $t;           # expect: U003
+    return is_plain_arrayref($v) unless $ok;     # expect: U003
+    return $t ? 0 : is_plain_hashref($v);        # expect: U003
+}
+
+sub low_or ($v) { return is_plain_hashref($v) or croak 'no' }    # expect: U003

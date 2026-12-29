@@ -62,11 +62,12 @@ sub explanation {
         END
 }
 
-my %PLAIN   = map { $_ => 'is_plain_' . lc($_) . 'ref' } qw( ARRAY HASH CODE SCALAR GLOB REF FORMAT );
-my %LOGICAL = map { $_ => 1 } qw( && || // and or xor );
-my %POSTFIX = map { $_ => 1 } qw( if unless while until );
-my %WIDE    = map { $_ => 1 } ( ',', '=>', '?', ':' );
-my $ASSIGN  = qr/\A(?:[^=!<>]*|<<|>>)=\z/;
+my %PLAIN    = map { $_ => 'is_plain_' . lc($_) . 'ref' } qw( ARRAY HASH CODE SCALAR GLOB REF FORMAT );
+my %LOGICAL  = map { $_ => 1 } qw( && || // and or xor );
+my %POSTFIX  = map { $_ => 1 } qw( if unless while until );
+my %MODIFIER = map { $_ => 1 } keys %POSTFIX, qw( for foreach );
+my %WIDE     = map { $_ => 1 } ( ',', '=>', '?', ':' );
+my $ASSIGN   = qr/\A(?:[^=!<>]*|<<|>>)=\z/;
 
 sub check ( $self, $elem, $doc ) {
     my $match = $self->_doc_facts($doc)->{ refaddr $elem } or return;
@@ -196,16 +197,20 @@ sub _left_ok ( $prev, $wide ) {
     return $LOGICAL{$content} || $content eq 'not' || ( $wide && ( $WIDE{$content} || $content =~ $ASSIGN ) );
 }
 
+# Whether $next, the element right of the check, binds looser than it. $wide
+# adds comma, ?: and statement modifiers; without it only ? is added.
 sub _right_ok ( $next, $wide ) {
     return 1 unless $next;
-    return $next->content eq ';' if $next->isa('PPI::Token::Structure');
+    my $content = $next->content;
+    return $content eq ';' if $next->isa('PPI::Token::Structure');
+    return $wide && $MODIFIER{$content} if $next->isa('PPI::Token::Word');
     return 0 unless $next->isa('PPI::Token::Operator');
-    return $LOGICAL{ $next->content } || $next->content eq '?' || ( $wide && $WIDE{ $next->content } );
+    return $LOGICAL{$content} || ( $wide ? $WIDE{$content} : $content eq '?' );
 }
 
-# Whether `ref` is a condition or a logical part of one: in if (...) or the
-# like, or after a postfix if/unless/while/until. An assignment or comma
-# there would make its string value escape.
+# Whether `ref` is a condition or a logical part of one: in a condition
+# _whole_condition accepts, or after a postfix if/unless/while/until. An
+# assignment or comma there would make its string value escape.
 sub _boolean ($word) {
     my $cond = _whole_condition( $word->parent->parent );
     my @part = ($word);

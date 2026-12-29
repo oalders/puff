@@ -46,3 +46,20 @@ sub types ($v) {
 
 sub kind ($v) { return ref $v ? 1 : 0 }    # expect: U003
 sub nested    { return ref $_[0]->foo( ref $_[1] eq 'HASH' ) eq 'ARRAY' }    # expect: U003 U003
+
+sub wide ($v) {
+    my ( $s, $t ) = ( q{}, 0 );
+    $s .= ref $v eq 'HASH';                  # expect: U003
+    $t ||= ref $v eq 'ARRAY';                # expect: U003
+    $s .= 'HASH' ne ref $v for 1, 2;         # expect: U003
+    my $ok  = ref $v eq 'HASH' if $t;        # expect: U003
+    my $rev = 'HASH' eq ref $v;              # expect: U003
+    my @l   = ( $t, ref $v ? 1 : 0 );        # expect: U003
+    $t = $y // ref $v ? 1 : 0;               # expect: U003
+    say 1 if (ref $v);                       # expect: U003
+    return ref $v eq 'HASH' if $t;           # expect: U003
+    return ref $v eq 'ARRAY' unless $ok;     # expect: U003
+    return $t ? 0 : ref $v eq 'HASH';        # expect: U003
+}
+
+sub low_or ($v) { return ref $v eq 'HASH' or croak 'no' }    # expect: U003

@@ -39,3 +39,12 @@ say 'lc'        if lc ref $x eq 'HASH';
 my $default = ref $x || 'none';
 my @pair    = ( ref $x, 1 );
 sub kind { return ref $x }
+sub foo { }
+foo ref $x eq 'HASH';
+print ref $x ? 'y' : 'n';
+my $r = defined ref $x ? 1 : 0;
+$r = ref $x eq 'HASH' x 2;
+$y = $other . ref $x eq 'HASH';
+say 1 if (ref $x) and $y;
+say 1 if (ref $x) ? 1 : 0;
+$y ? ref $x : 0;
