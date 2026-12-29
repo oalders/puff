@@ -28,3 +28,21 @@ sub first_cb {
     croak 'no' if !ref $_[0];    # expect: U003
     return;
 }
+
+if ( $y ) { } elsif ( ref $x ) { }    # expect: U003
+until ( $y || ref $x ) { last }    # expect: U003
+say 'or'  if $y or ref $x;    # expect: U003
+say 'not' if not ref $x eq 'HASH';    # expect: U003
+if ( ref($x) ) { }    # expect: U003
+
+sub types ($v) {
+    my $ok = ref $v eq 'HASH';    # expect: U003
+    $ok ||= ref $v ? 1 : 0;    # expect: U003
+    my %h = ( hash => ref $v eq 'HASH', code => 'CODE' ne ref $v );    # expect: U003 U003
+    croak( $ok, ref $v eq 'ARRAY' ) if $ok ? ref $v eq 'HASH' : 0;    # expect: U003 U003
+    my $n = $ok && ref $v ? 1 : 0;    # expect: U003
+    return ref $v eq 'HASH';    # expect: U003
+}
+
+sub kind ($v) { return ref $v ? 1 : 0 }    # expect: U003
+sub nested    { return ref $_[0]->foo( ref $_[1] eq 'HASH' ) eq 'ARRAY' }    # expect: U003 U003

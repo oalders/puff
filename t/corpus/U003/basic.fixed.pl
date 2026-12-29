@@ -29,3 +29,21 @@ sub first_cb {
     croak 'no' if !is_ref($_[0]);    # expect: U003
     return;
 }
+
+if ( $y ) { } elsif ( is_ref($x) ) { }    # expect: U003
+until ( $y || is_ref($x) ) { last }    # expect: U003
+say 'or'  if $y or is_ref($x);    # expect: U003
+say 'not' if not is_plain_hashref($x);    # expect: U003
+if ( is_ref($x) ) { }    # expect: U003
+
+sub types ($v) {
+    my $ok = is_plain_hashref($v);    # expect: U003
+    $ok ||= is_ref($v) ? 1 : 0;    # expect: U003
+    my %h = ( hash => is_plain_hashref($v), code => !is_plain_coderef($v) );    # expect: U003 U003
+    croak( $ok, is_plain_arrayref($v) ) if $ok ? is_plain_hashref($v) : 0;    # expect: U003 U003
+    my $n = $ok && is_ref($v) ? 1 : 0;    # expect: U003
+    return is_plain_hashref($v);    # expect: U003
+}
+
+sub kind ($v) { return is_ref($v) ? 1 : 0 }    # expect: U003
+sub nested    { return is_plain_arrayref($_[0]->foo( is_plain_hashref($_[1]) )) }    # expect: U003 U003

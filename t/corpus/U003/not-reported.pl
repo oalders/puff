@@ -4,7 +4,6 @@ use Scalar::Util qw( blessed reftype );
 my ( $x, $y, $other, %dispatch ) = ( [], 'a', 'HASH' );
 
 my $type = ref $x;
-my $is   = ref $x eq 'HASH';
 say 'class'   if ref $x eq 'My::Class';
 say 'regexp'  if ref $x eq 'Regexp';
 say 'other'   if ref $x eq 'LVALUE' || ref $x eq 'IO' || ref $x eq 'VSTRING';
@@ -33,3 +32,10 @@ say 'left'   if $y . ref $x eq 'HASH';
 my $value = $y && ref $x;
 if ( my $t = ref $x ) { }
 say 'assign' if $y = ref $x;
+say 'paren-or'  if ( ref $x || "" ) eq "HASH";
+say 'paren'     if ( ref $x ) eq "HASH";
+say 'paren-cat' unless ( ref $x ) . "a";
+say 'lc'        if lc ref $x eq 'HASH';
+my $default = ref $x || 'none';
+my @pair    = ( ref $x, 1 );
+sub kind { return ref $x }

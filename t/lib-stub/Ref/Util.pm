@@ -1,7 +1,7 @@
 package Ref::Util;
 
-# Stand-in for t/fixed-compiles.t, so the U003 fixtures compile without the
-# real (optional) module installed.
+# Stand-in for the U003 fixtures, used by t/fixed-compiles.t and
+# t/corpus-compiles.t, so they compile without the real (optional) module.
 
 use v5.36;
 

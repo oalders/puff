@@ -28,10 +28,13 @@ sub explanation {
         is_plain_globref, is_plain_refref and is_plain_formatref; `ne`
         maps to the negated call. The is_plain_* form is the match because
         `ref` returns the class name for a blessed reference, so
-        `ref $x eq 'HASH'` is false for an object. A bare `ref ARG` is
-        reported, as is_ref, only where its value is used as a boolean:
-        after `!` or `not`, before `?`, or as an if, unless, elsif, while or
-        until condition, alone or joined to others by logical operators.
+        `ref $x eq 'HASH'` is false for an object. The comparison is
+        reported where nothing next to it binds tighter than `eq`: as a
+        condition, an operand of a logical operator or `?:`, an assigned or
+        returned value, or a list item. A bare `ref ARG` is reported, as
+        is_ref, only where its value is used as a boolean: after `!` or
+        `not`, before `?`, or as an if, unless, elsif, while or until
+        condition, alone or joined to others by logical operators.
         ARG is a scalar variable with any subscripts and method calls, a
         parenthesised argument, or nothing (meaning `$_`). Regexp, LVALUE,
         IO and VSTRING have no exact Ref::Util function and are left alone,
@@ -62,6 +65,8 @@ sub explanation {
 my %PLAIN   = map { $_ => 'is_plain_' . lc($_) . 'ref' } qw( ARRAY HASH CODE SCALAR GLOB REF FORMAT );
 my %LOGICAL = map { $_ => 1 } qw( && || // and or xor );
 my %POSTFIX = map { $_ => 1 } qw( if unless while until );
+my %WIDE    = map { $_ => 1 } ( ',', '=>', '?', ':' );
+my $ASSIGN  = qr/\A(?:[^=!<>]*|<<|>>)=\z/;
 
 sub check ( $self, $elem, $doc ) {
     my $match = $self->_doc_facts($doc)->{ refaddr $elem } or return;
@@ -121,20 +126,21 @@ sub _match ($word) {
     my $op = $end->snext_sibling;
     if ( my $type = _compare( $op, $op && $op->snext_sibling ) ) {
         my $lit = $op->snext_sibling;
-        return unless _left_ok( $word->sprevious_sibling, 0 ) && _right_ok( $lit->snext_sibling );
+        return unless _left_ok( $word->sprevious_sibling, 1 ) && _right_ok( $lit->snext_sibling, 1 );
         return _found( $word, $lit, $type, $arg, $op->content eq 'ne' );
     }
     $op = $word->sprevious_sibling;
     if ( my $type = _compare( $op, $op && $op->sprevious_sibling ) ) {
         my $lit = $op->sprevious_sibling;
-        return unless _left_ok( $lit->sprevious_sibling, 0 ) && _right_ok( $end->snext_sibling );
+        return unless _left_ok( $lit->sprevious_sibling, 1 ) && _right_ok( $end->snext_sibling, 1 );
         return _found( $lit, $end, $type, $arg, $op->content eq 'ne' );
     }
 
     my ( $prev, $next ) = ( $word->sprevious_sibling, $end->snext_sibling );
-    return unless _left_ok( $prev, 1 ) && _right_ok($next);
+    my $ternary = $next && $next->content eq '?';
     my $negated = $prev && $prev->isa('PPI::Token::Operator') && ( $prev->content eq '!' || $prev->content eq 'not' );
-    return unless $negated || _boolean( $word, $next );
+    return unless ( $negated || _left_ok( $prev, $ternary ) ) && _right_ok( $next, 0 );
+    return unless $negated || $ternary || _boolean($word);
     return { first => $word, last => $end, name => 'is_ref', text => "is_ref$arg" };
 }
 
@@ -180,26 +186,28 @@ sub _compare ( $op, $lit ) {
 }
 
 # Whether $prev, the element left of the check, binds looser than `ref`.
-sub _left_ok ( $prev, $bang ) {
+# $wide adds return, assignment, comma and ?:, safe only when the check's
+# value is a boolean already, as with eq or before ?.
+sub _left_ok ( $prev, $wide ) {
     return 1 unless $prev;
     my $content = $prev->content;
-    return $POSTFIX{$content} if $prev->isa('PPI::Token::Word');
+    return $POSTFIX{$content} || ( $wide && $content eq 'return' ) if $prev->isa('PPI::Token::Word');
     return 0 unless $prev->isa('PPI::Token::Operator');
-    return $LOGICAL{$content} || $content eq 'not' || ( $bang && $content eq '!' );
+    return $LOGICAL{$content} || $content eq 'not' || ( $wide && ( $WIDE{$content} || $content =~ $ASSIGN ) );
 }
 
-sub _right_ok ($next) {
+sub _right_ok ( $next, $wide ) {
     return 1 unless $next;
     return $next->content eq ';' if $next->isa('PPI::Token::Structure');
-    return $next->isa('PPI::Token::Operator') && ( $LOGICAL{ $next->content } || $next->content eq '?' );
+    return 0 unless $next->isa('PPI::Token::Operator');
+    return $LOGICAL{ $next->content } || $next->content eq '?' || ( $wide && $WIDE{ $next->content } );
 }
 
-# Whether `ref` is a condition or a logical part of one: before `?`, in
-# if (...) or the like, or after a postfix if/unless/while/until. An
-# assignment or comma there would make its string value escape.
-sub _boolean ( $word, $next ) {
-    my $cond = $next && $next->content eq '?'
-        || $word->parent->parent && $word->parent->parent->isa('PPI::Structure::Condition');
+# Whether `ref` is a condition or a logical part of one: in if (...) or the
+# like, or after a postfix if/unless/while/until. An assignment or comma
+# there would make its string value escape.
+sub _boolean ($word) {
+    my $cond = _whole_condition( $word->parent->parent );
     my @part = ($word);
     for ( my $el = $word->sprevious_sibling ; $el ; $el = $el->sprevious_sibling ) {
         if ( $el->isa('PPI::Token::Word') && $POSTFIX{ $el->content } ) { $cond = 1; last }
@@ -209,7 +217,15 @@ sub _boolean ( $word, $next ) {
         push @part, $el;
     }
     return 0 unless $cond;
-    return !grep { $_->isa('PPI::Token::Operator') && $_->content =~ /\A(?:,|=>|(?:[^=!<>]*|<<|>>)=)\z/ } @part;
+    return !grep { $_->isa('PPI::Token::Operator') && $_->content =~ /\A(?:,|=>)\z|$ASSIGN/ } @part;
+}
+
+# PPI makes a Condition of the parens after a postfix if even when an
+# operator follows them, as in `if (ref $x) eq 'HASH'`.
+sub _whole_condition ($node) {
+    return 0 unless $node && $node->isa('PPI::Structure::Condition');
+    my $next = $node->snext_sibling;
+    return !$next || $next->isa('PPI::Structure::Block') || $next->content eq ';';
 }
 
 sub _has_comment ( $first, $last ) {
