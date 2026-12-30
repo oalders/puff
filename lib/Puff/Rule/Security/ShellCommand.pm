@@ -81,6 +81,14 @@ sub explanation {
         would still reach a shell.
         Declined calls are reported as not fixable.
 
+        The fix removes only Perl's own /bin/sh, and that shell list cannot be
+        complete: a program that runs a value as a command or code itself,
+        such as `watch`, `env -S`, `flock -c`, `python3 -c`, `perl -e`,
+        `cmd.exe /c` or a variable program after `sudo`, still gets the value
+        and S008 no longer reports it, so check the program before accepting
+        the fix. On Win32 a `.bat` or `.cmd` program still runs through
+        cmd.exe.
+
         The fix is unsafe because it changes behaviour:
         - whitespace in a variable or array element, even inside a word such
           as `--opt=$v`, is passed through instead of splitting or being
@@ -92,7 +100,10 @@ sub explanation {
           joined with `$"`;
         - shell syntax inside a value (a glob, redirect or pipe) is no longer
           interpreted, nor is a first word whose value is `FOO=1`, `.` or
-          `exec`, which made Perl use the shell.
+          `exec`, which made Perl use the shell;
+        - a value starting with `-` is still parsed as an option by the
+          program (`tar --checkpoint-action`, `git -c`), so put `--` before
+          untrusted operands where the program supports it.
 
         Ruff's equivalents are S602, S605 and S607.
         END
@@ -236,6 +247,16 @@ or inside a word, is passed through (several words stay one argument and an
 unchomped trailing newline stays on it), an empty one becomes an empty
 argument, an array's elements are passed separately instead of joined with
 C<$">, and shell syntax in a value (including a first word of C<FOO=1>,
-C<.> or C<exec>) is no longer interpreted.
+C<.> or C<exec>) is no longer interpreted. A value starting with C<->
+is still parsed as an option by the program (C<tar --checkpoint-action>,
+C<git -c>), so put C<--> before untrusted operands where the program
+supports it.
+
+The fix removes only Perl's own F</bin/sh>, and that shell list cannot be
+complete: a program that runs a value as a command or code itself, such as
+C<watch>, C<env -S>, C<flock -c>, C<python3 -c>, C<perl -e>, C<cmd.exe /c>
+or a variable program after C<sudo>, still gets the value and S008 no
+longer reports it, so check the program before accepting the fix. On Win32
+a F<.bat> or F<.cmd> program still runs through F<cmd.exe>.
 
 =cut

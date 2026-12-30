@@ -21,3 +21,4 @@ system "sh -c $cmd"; # expect: S008
 system "sudo /bin/sh -c $x"; # expect: S008
 system "ssh $host $x"; # expect: S008
 system "$prog -v"; # expect: S008
+system "ls @a"; # expect: S008 - one word besides @a
