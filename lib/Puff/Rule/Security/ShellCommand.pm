@@ -10,7 +10,8 @@ my %SYSTEM         = map { $_ => 1 } qw( system CORE::system );
 my %LIST_FUNCTION  = map { $_ => 1 } qw( system exec CORE::system CORE::exec );
 
 # A shell or remote shell anywhere (`sudo sh -c ...`) keeps the injection
-my %SHELL_PROGRAM = map { $_ => 1 } qw( sh ash bash dash zsh ksh mksh rbash csh tcsh fish busybox ssh rsh su );
+my %SHELL_PROGRAM = map { $_ => 1 }
+    qw( sh ash bash dash zsh ksh mksh rbash csh tcsh fish busybox pwsh powershell cmd ssh rsh slogin su );
 
 # /a and a leading letter: "$2x" is $2 then x, and "$café" without utf8 is $caf
 my $VARIABLE = qr/\A[\$\@](?:\d+|[A-Za-z_]\w*(?:::\w+)*)\z/a;
@@ -83,11 +84,11 @@ sub explanation {
 
         The fix removes only Perl's own /bin/sh, and that shell list cannot be
         complete: a program that runs a value as a command or code itself,
-        such as `watch`, `env -S`, `flock -c`, `python3 -c`, `perl -e`,
-        `cmd.exe /c` or a variable program after `sudo`, still gets the value
-        and S008 no longer reports it, so check the program before accepting
-        the fix. On Win32 a `.bat` or `.cmd` program still runs through
-        cmd.exe.
+        such as `watch`, `env -S`, `flock -c`, `python3 -c`, `perl -e` or a
+        variable program after a wrapper such as `sudo`, `env`, `nice`,
+        `timeout` or `xargs`, still gets the value and S008 no longer reports
+        it, so check the program before accepting the fix. On Win32 a `.bat`
+        or `.cmd` program still runs through cmd.exe.
 
         The fix is unsafe because it changes behaviour:
         - whitespace in a variable or array element, even inside a word such
@@ -198,7 +199,9 @@ sub _replacement ($arg) {
 
     # A program chosen at runtime may be a shell
     return if $words[0] =~ /[\$\@]/;
-    return if grep { !/[\$\@]/ && $SHELL_PROGRAM{s{.*/}{}r} } @words;
+
+    # The basename, case-insensitive and without .exe, so /bin/SH and bash.exe match
+    return if grep { !/[\$\@]/ && $SHELL_PROGRAM{ lc s{.*/|\.exe\z}{}gir } } @words;
 
     # An array in a word is joined and then split, so only a whole @array survives
     return if grep { /\@/ && !/$VARIABLE/ } @words;
@@ -239,7 +242,8 @@ that is not constant. A leading 0 or 1 in C<system> is the Win32 spawn mode
 The unsafe fix splits a C<system> or C<exec> string of plain words and
 simple variables into a list, so C<system "tar -czf $out $src"> becomes
 C<system 'tar', '-czf', $out, $src>. It declines a string with other shell
-syntax, whitespace other than spaces, fewer than two words besides whole
+syntax, a C<$> not followed by a word character (C<"$ x">, C<$$>),
+whitespace other than spaces, fewer than two words besides whole
 C<@array> words, a program that is not a constant word, or a shell or remote
 shell word such as C<sh -c> or C<ssh>, since the value would still reach a
 shell. It is unsafe because whitespace in a variable or array element, alone
@@ -254,9 +258,10 @@ supports it.
 
 The fix removes only Perl's own F</bin/sh>, and that shell list cannot be
 complete: a program that runs a value as a command or code itself, such as
-C<watch>, C<env -S>, C<flock -c>, C<python3 -c>, C<perl -e>, C<cmd.exe /c>
-or a variable program after C<sudo>, still gets the value and S008 no
-longer reports it, so check the program before accepting the fix. On Win32
-a F<.bat> or F<.cmd> program still runs through F<cmd.exe>.
+C<watch>, C<env -S>, C<flock -c>, C<python3 -c>, C<perl -e> or a variable
+program after a wrapper such as C<sudo>, C<env>, C<nice>, C<timeout> or
+C<xargs>, still gets the value and S008 no longer reports it, so check the
+program before accepting the fix. On Win32 a F<.bat> or F<.cmd> program
+still runs through F<cmd.exe>.
 
 =cut
