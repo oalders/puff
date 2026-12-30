@@ -26,10 +26,9 @@ sub explanation {
 
         These keys are left alone: numbers (`'01'` and `01` differ), names
         with `::` or `-`, the quote-like operators `q`, `qq`, `qw`, `qx`, `m`,
-        `s`, `tr` and `y`, the operator `x`, v-strings such as `v2`, and names
-        like `__PACKAGE__`, which read as something other than a string.
-        Slices with more than one key (`@h{'a', 'b'}`) need their quotes and
-        are not reported.
+        `s`, `tr` and `y`, the operator `x`, and names like `__PACKAGE__`,
+        which read as something other than a string. Slices with more than
+        one key (`@h{'a', 'b'}`) need their quotes and are not reported.
 
         This rule is not selected by default. Turn it on with `--select Q` or
         `extend-select = ["Q"]`.

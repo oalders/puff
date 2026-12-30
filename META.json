@@ -52,7 +52,7 @@
             "JSON::PP" : "0",
             "Module::Pluggable" : "5.2",
             "Module::Runtime" : "0",
-            "PPI" : "1.287",
+            "PPI" : "1.298",
             "Path::Tiny" : "0.144",
             "TOML::Tiny" : "0.15",
             "Text::Diff" : "1.45",
