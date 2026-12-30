@@ -8,7 +8,7 @@ use TestCommand qw( run_capture );
 # t/lib-rules/NoFixme.pm verbatim, so this test keeps the example working.
 
 use Cwd        qw( getcwd );
-use Path::Tiny qw( path tempdir );
+use Path::Tiny qw( path tempdir tempfile );
 use Puff::Test qw( run_corpus );
 
 my $root = path(getcwd)->absolute;
@@ -16,10 +16,13 @@ my @PERL = ( $^X, '-I' . $root->child('lib'), '-I' . $root->child( 'local', 'lib
 my $PUFF = $root->child( 'bin', 'puff' )->stringify;
 my $RULE = $root->child( 't', 'lib-rules', 'NoFixme.pm' );
 
+# STDERR, which holds the rule-paths notice, is kept out of the output.
+my $STDERR = tempfile();
+
 sub puff ( $dir, @args ) {
     my $orig = getcwd;
     chdir $dir or die "chdir $dir: $!";
-    my $out  = run_capture( undef, @PERL, $PUFF, @args );
+    my $out  = run_capture( $STDERR, @PERL, $PUFF, @args );
     my $exit = $? >> 8;
     chdir $orig or die "chdir $orig: $!";
     return ( $out, $exit );

@@ -6,7 +6,7 @@ use App::Cmd::Setup -app;
 
 use Puff::Config         ();
 use Puff::Engine         ();
-use Puff::Path           qw( display_error );
+use Puff::Path           qw( display_error display_name );
 use Puff::Reporter::Text ();
 use Puff::Rules          ();
 
@@ -65,7 +65,9 @@ sub config_opt_spec ($class) {
 
 # Loads the config and every rule class; dies on any error.
 sub load_config ( $class, $opt, %cli ) {
-    my $config  = Puff::Config->load( path => $opt->config, no_config => $opt->no_config, cli => \%cli );
+    my $config = Puff::Config->load( path => $opt->config, no_config => $opt->no_config, cli => \%cli );
+    warn "puff: rule-paths '" . display_name($_) . "' runs code from that directory; use --no-config to skip it\n"
+        for @{ $config->rule_paths };
     my @classes = Puff::Rules->load( rule_paths => $config->rule_paths );
     return ( $config, \@classes );
 }
