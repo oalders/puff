@@ -100,8 +100,7 @@ sub explanation {
         - a whole `@array` word passes its elements separately instead of
           joined with `$"`;
         - shell syntax inside a value (a glob, redirect or pipe) is no longer
-          interpreted, nor is a first word whose value is `FOO=1`, `.` or
-          `exec`, which made Perl use the shell;
+          interpreted;
         - a value starting with `-` is still parsed as an option by the
           program (`tar --checkpoint-action`, `git -c`), so put `--` before
           untrusted operands where the program supports it.
@@ -251,11 +250,10 @@ shell. It is unsafe because whitespace in a variable or array element, alone
 or inside a word, is passed through (several words stay one argument and an
 unchomped trailing newline stays on it), an empty one becomes an empty
 argument, an array's elements are passed separately instead of joined with
-C<$">, and shell syntax in a value (including a first word of C<FOO=1>,
-C<.> or C<exec>) is no longer interpreted. A value starting with C<->
-is still parsed as an option by the program (C<tar --checkpoint-action>,
-C<git -c>), so put C<--> before untrusted operands where the program
-supports it.
+C<$">, and shell syntax in a value (a glob, redirect or pipe) is no longer
+interpreted. A value starting with C<-> is still parsed as an option by the
+program (C<tar --checkpoint-action>, C<git -c>), so put C<--> before untrusted
+operands where the program supports it.
 
 The fix removes only Perl's own F</bin/sh>, and that shell list cannot be
 complete: a program that runs a value as a command or code itself, such as
