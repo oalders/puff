@@ -12,3 +12,5 @@ my %opts = (
     shift => 2, # expect: Q002
 );
 print $opts{shift}; # expect: Q002
+my %v = ( v2 => 1 ); # expect: Q002
+print $v{v2}; # expect: Q002

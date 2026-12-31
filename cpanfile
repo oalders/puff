@@ -4,7 +4,7 @@ requires 'App::Cmd', '0.330';
 requires 'JSON::PP';
 requires 'Module::Pluggable', '5.2';
 requires 'Module::Runtime';
-requires 'PPI', '1.270';
+requires 'PPI', '1.298';
 requires 'Path::Tiny', '0.144';
 requires 'TOML::Tiny', '0.15';
 requires 'Text::Diff', '1.45';

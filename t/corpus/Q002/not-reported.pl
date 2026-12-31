@@ -15,5 +15,3 @@ my @list = ( 'name', 1 );
 print 'name' . 'x', "\n";
 my $sym = ${'main::x'} // ''; ## no critic
 my %u = ( 'café' => 1 );
-my %v = ( 'v2' => 1 );
-print $v{'v2'};
