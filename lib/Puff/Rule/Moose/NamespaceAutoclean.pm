@@ -3,7 +3,8 @@ package Puff::Rule::Moose::NamespaceAutoclean;
 use v5.36;
 use parent 'Puff::Rule';
 
-use Puff::Moose qw( class_include framework package_name package_region package_statements same_package );
+use Puff::Moose   qw( class_include framework package_name package_region package_statements same_package );
+use Puff::PPIUtil qw( insert_point line_end );
 
 sub code       {'M005'}
 sub summary    {'Moose sugar left in the namespace'}
@@ -67,14 +68,14 @@ sub check ( $self, $elem, $doc ) {
     return $self->violation(
         $elem,
         message => "Package $name uses $framework->{module} without namespace::autoclean or no $framework->{module}",
-        fixable => _insert_point($elem),
+        fixable => insert_point($elem),
     );
 }
 
 sub fix ( $self, $violation, $fix ) {
     my $include = $violation->element;
     my $src     = $fix->source;
-    my ( $at, $indent ) = _line_end( $include, $src ) or return 0;
+    my ( $at, $indent ) = line_end( $include, $src ) or return 0;
     $fix->replace_range( $at, $at, "\n${indent}use namespace::autoclean;" );
     return 1;
 }
@@ -127,31 +128,6 @@ sub _literal ($token) {
         || $token->isa('PPI::Token::Quote::Literal')
         || ( $token->isa('PPI::Token::Quote::Double') && $token->string !~ /[\$\@\\]/ );
     return;
-}
-
-# Whether the fix can insert after $include: it ends with `;` and only
-# whitespace comes before it and only a comment after it on its line.
-sub _insert_point ($include) {
-    my $last = $include->schild(-1);
-    return 0 unless $last && $last->isa('PPI::Token::Structure') && $last->content eq ';';
-    my $prev = $include->previous_token;
-    $prev = $prev->previous_token while $prev && $prev->isa('PPI::Token::Whitespace') && $prev->content !~ /\n/;
-    return 0 if $prev && $prev->content !~ /\n[ \t]*\z/;
-    my $next = $last->next_token;
-    $next = $next->next_token while $next && $next->isa('PPI::Token::Whitespace') && $next->content !~ /\n/;
-    return !$next || $next->isa('PPI::Token::Comment') || $next->isa('PPI::Token::Whitespace') ? 1 : 0;
-}
-
-# The offset of the end of $include's line and its indentation, or ().
-sub _line_end ( $include, $src ) {
-    return unless _insert_point($include);
-    my $text  = $src->text;
-    my $start = $src->start_of($include);
-    my $end   = $src->end_of($include);
-    my $line  = rindex( $text, "\n", $start - 1 ) + 1;
-    my $after = index( $text, "\n", $end );
-    $after = length $text if $after < 0;
-    return ( $after, substr( $text, $line, $start - $line ) );
 }
 
 1;
