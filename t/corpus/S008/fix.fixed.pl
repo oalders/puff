@@ -14,3 +14,4 @@ system 'mv', $1, "$2x"; # expect: S008
 CORE::exec 'git', 'log', $ref; # expect: S008
 system 'cp', $Foo::src, $Foo::dest; # expect: S008
 system('tar', 'xf', $file) == 0 or die; # expect: S008
+system 'tar.exe', 'xf', $file; # expect: S008 - .exe suffix alone is not a shell

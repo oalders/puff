@@ -11,7 +11,7 @@ my %LIST_FUNCTION  = map { $_ => 1 } qw( system exec CORE::system CORE::exec );
 
 # A shell or remote shell anywhere (`sudo sh -c ...`) keeps the injection
 my %SHELL_PROGRAM = map { $_ => 1 }
-    qw( sh ash bash dash zsh ksh mksh rbash csh tcsh fish busybox pwsh powershell cmd ssh rsh slogin su );
+    qw( sh ash bash dash zsh ksh ksh93 mksh rbash csh tcsh fish busybox pwsh powershell cmd wsl ssh rsh slogin plink su );
 
 # /a and a leading letter: "$2x" is $2 then x, and "$café" without utf8 is $caf
 my $VARIABLE = qr/\A[\$\@](?:\d+|[A-Za-z_]\w*(?:::\w+)*)\z/a;
@@ -242,8 +242,9 @@ that is not constant. A leading 0 or 1 in C<system> is the Win32 spawn mode
 The unsafe fix splits a C<system> or C<exec> string of plain words and
 simple variables into a list, so C<system "tar -czf $out $src"> becomes
 C<system 'tar', '-czf', $out, $src>. It declines a string with other shell
-syntax, a C<$> not followed by a word character (C<"$ x">, C<$$>),
-whitespace other than spaces, fewer than two words besides whole
+syntax, a C<$> not followed by a word character (C<"$ x">, C<$$>), a first
+word of C<.> or C<exec>, a leading C<VAR=>, an C<@> outside a whole C<@array>
+word, whitespace other than spaces, fewer than two words besides whole
 C<@array> words, a program that is not a constant word, or a shell or remote
 shell word such as C<sh -c> or C<ssh>, since the value would still reach a
 shell. It is unsafe because whitespace in a variable or array element, alone

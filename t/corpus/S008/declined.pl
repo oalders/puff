@@ -11,15 +11,16 @@ system "FOO=$x make"; # expect: S008
 system "cp a	b $x"; # expect: S008 - a literal tab
 system "rm $ x"; # expect: S008 - $ x is $x
 system "exec $x y"; # expect: S008
-system "cp $::src $x"; # expect: S008 - bare $ check: $:: is not a whole variable
+system "cp $::src $x"; # expect: S008 - a $ followed by : trips the bare $ check
 system # expect: S008
     "cp a
 $x";
 system "sh -c $cmd"; # expect: S008
 system "sudo /bin/sh -c $x"; # expect: S008
-system "bash.exe -c $x"; # expect: S008 - shell name without .exe
+system "bash.exe -c $x"; # expect: S008 - .exe suffix is ignored when matching a shell
 system "/bin/SH -c $x"; # expect: S008 - shell name in any case
 system "pwsh -c $x"; # expect: S008 - PowerShell is a shell
+system "wsl $x y"; # expect: S008 - wsl runs its args through a shell
 system 1, "sh -c $x"; # expect: S008 - shell after the Win32 spawn flag
 system "ssh $host $x"; # expect: S008
 system "$prog -v"; # expect: S008
