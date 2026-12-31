@@ -147,7 +147,7 @@ subtest 'extensionless files with a perl shebang are found' => sub {
     # linted; there the unreadable case cannot be tested and is dropped
     $tree->child( 'bin', 'unreadable' )->remove if -r $tree->child( 'bin', 'unreadable' );
     require POSIX;
-    POSIX::mkfifo( $tree->child( 'bin', 'fifo' )->stringify, 0600 ) or die "mkfifo: $!";    # must not block
+    POSIX::mkfifo( $tree->child( 'bin', 'fifo' )->stringify, oct('600') ) or die "mkfifo: $!";    # must not block
 
     my @found = map { path($_)->basename } runner('lint')->_find($tree);
     my @want  = sort qw( tool tool-args tool-perl tool-perl5 perlish );

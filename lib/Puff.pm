@@ -101,7 +101,7 @@ changes nothing for them. Look at C<--diff --unsafe-fixes> first.
     S005  TLSVerifyDisabled      unsafe  Do not turn off TLS certificate or SSH host key verification
     S006  WeakHash               none    Do not use MD5, SHA-1 or crypt for security
     S007  InsecureTempFile       none    Do not build a temporary file name yourself
-    S008  ShellCommand           none    Do not pass a command built at runtime to the shell
+    S008  ShellCommand           unsafe  Do not pass a command built at runtime to the shell
     S009  WorldWritable          none    Do not make files world-writable
     S010  PredictableToken       none    Do not hash the time, PID or rand to make a token
     S011  TimingCompare          none    Compare secrets in constant time

@@ -123,7 +123,7 @@ subtest 'check --fix --unsafe-fixes rewrites files' => sub {
         'lib/two_arg.pl'  => 'S002/fixed.pl',
     );
     my $dir  = project(%fixable);
-    my $mode = ( stat $dir->child('rand.pl') )[2] & 07777;
+    my $mode = ( stat $dir->child('rand.pl') )[2] & oct('7777');
     my ( $out, $err, $exit )
         = puff( $dir, 'check', '--fix', '--unsafe-fixes', '--select', 'S001,S002', '--extend-select', 'S003' );
     is( $err, '', 'nothing on STDERR' );
@@ -134,7 +134,7 @@ subtest 'check --fix --unsafe-fixes rewrites files' => sub {
             "$name matches .fixed.pl"
         );
     }
-    is( ( stat $dir->child('rand.pl') )[2] & 07777, $mode, 'mode kept' );
+    is( ( stat $dir->child('rand.pl') )[2] & oct('7777'), $mode, 'mode kept' );
 
     ( $out, $err, $exit ) = puff( $dir, 'check', 'rand.pl', 'bin' );
     is( $exit, 0, 'second check of the fully fixed files exits 0' ) or diag $out, $err;

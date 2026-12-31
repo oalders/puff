@@ -82,7 +82,7 @@ sub write_file ( $self, $path, $text ) {
         $tmp->remove;
         die "Cannot write $path: $err\n";
     };
-    chmod( $mode & 07777, "$tmp" ) if defined $mode;
+    chmod( $mode & oct('7777'), "$tmp" ) if defined $mode;
     rename( "$tmp", "$file" ) or do {
         my $err = $!;
         $tmp->remove;
