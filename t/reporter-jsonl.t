@@ -83,7 +83,7 @@ subtest 'a failed write dies' => sub {
     my $warnings = warnings {
         $error = dies { $jsonl->start(0) }
     };
-    is( scalar @$warnings, 1, 'perl warns once about the read-only handle' );
+    is( scalar @$warnings, 1, 'the read-only handle warning is captured, not leaked' );
     like( $error, qr/^puff: cannot write output: /, 'dies instead of losing the event' );
 };
 
