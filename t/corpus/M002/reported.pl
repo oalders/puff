@@ -33,4 +33,8 @@ package My::Mouse;
 use Mouse;
 has weight => ( isa => 'Int' ); # expect: M002
 
+package My::Begin;
+BEGIN { use Moose }
+has height => ( isa => 'Int' ); # expect: M002
+
 1;

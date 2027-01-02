@@ -4,7 +4,7 @@ use Test2::V0;
 use Path::Tiny   qw( path );
 use PPI          ();
 use Puff::Engine ();
-use Puff::Moose  qw( attributes class_include framework package_name package_region );
+use Puff::Moose  qw( attributes class_include framework package_includes package_name package_region );
 use Puff::Rules  ();
 use Puff::Source ();
 
@@ -37,6 +37,16 @@ is(
     [ [ ['x'], [qw( default is )] ], [ [qw( a b )], ['isa'] ], [ ['c'], undef ] ],
     'attributes of Foo',
 );
+
+for my $case ( [ 'BEGIN { use Moose }', 'Moose' ], [ 'BEGIN { package Other; use Moose }', undef ] ) {
+    my $begin = PPI::Document->new( \"package Foo;\n$case->[0]\n" );
+    my $found = class_include( package_region( $begin->find_first('PPI::Statement::Scheduled') ) );
+    is( $found && $found->module, $case->[1], "class_include of Foo: $case->[0]" );
+}
+
+# A BEGIN with no block, as at the end of a file being edited.
+my $blockless = PPI::Document->new( \"use Ref::Util;\nBEGIN;\n" );
+is( [ map { $_->module } package_includes($blockless) ], ['Ref::Util'], 'blockless BEGIN' );
 
 # The M rules report the same lines in a CRLF copy of their corpus. The
 # engine offers no fix there: PPI and Puff::Source count lines differently

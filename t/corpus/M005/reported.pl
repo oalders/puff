@@ -47,6 +47,10 @@ package My::Chained;
 use Moose; # expect: M005
 use MooseX::MarkAsMethods autoclean => 1 => 2;
 
+package My::EarlyBegin;
+BEGIN { use namespace::autoclean }
+use Moose; # expect: M005
+
 package main;
 use Moose; # expect: M005
 
