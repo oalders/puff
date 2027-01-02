@@ -31,7 +31,7 @@ sub explanation {
         has no `use namespace::autoclean`, `use namespace::clean` or
         `use namespace::sweep`, and no `no Moose` (or `no Mouse`, `no Moo`,
         or a `::Role` one) at the top level of the package. One inside a
-        `BEGIN` block does not count: it cleans when that block ends. A
+        `BEGIN` block does not count: it acts by the end of that block. A
         `use Moose` directly inside a `BEGIN` block is reported too. Packages
         are checked one at a time, so in a file with several classes each
         needs its own. `use Moose ()`, which imports nothing, is not
@@ -89,7 +89,7 @@ sub fix ( $self, $violation, $fix ) {
     return 1;
 }
 
-# Top level only: a cleaner in a BEGIN block cleans when that block ends.
+# Top level only: a cleaner or `no` in a BEGIN block acts by the end of that block.
 sub _cleaned ($region) {
     for my $statement ( package_statements($region) ) {
         next unless $statement->isa('PPI::Statement::Include');
@@ -169,9 +169,9 @@ Reports C<use Moose> (or Moose::Role, Mouse, Mouse::Role, Moo, Moo::Role) in
 a package with no C<use namespace::autoclean>, C<use namespace::clean> or
 C<use namespace::sweep>, no C<use MooseX::MarkAsMethods> with a true
 C<autoclean> option, and no C<no Moose> (or the matching C<no>), at the top
-level of the package; one inside a C<BEGIN> block cleans when that block ends,
-so it does not count. The imported sugar (C<has>, C<extends>, C<with>, ...)
-otherwise stays callable as methods of the class.
+level of the package; one inside a C<BEGIN> block acts by the end of that
+block, so it does not count. The imported sugar (C<has>, C<extends>,
+C<with>, ...) otherwise stays callable as methods of the class.
 
 The unsafe fix adds C<use namespace::autoclean;> on a new line after the
 C<use> (after its comment, if one ends the line), with the indentation of the
