@@ -26,7 +26,8 @@ package My::Mouse {
 }
 
 package My::Shared;
-use Moo; has size => ( is => 'ro' ); # expect: M005
+use Moo;
+use namespace::autoclean; has size => ( is => 'ro' ); # expect: M005
 
 package My::Late;
 use namespace::autoclean;

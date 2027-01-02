@@ -36,7 +36,7 @@ sub explanation {
 
         The unsafe fix adds `use namespace::autoclean;` on its own line
         after the `use Moose;`, with the same indentation. It is not offered
-        when other code shares the line, or the `use` has no semicolon. It
+        when the `use` has no semicolon or a heredoc starts on its line. It
         is unsafe because namespace::autoclean also removes every other
         imported function from the package, such as `blessed` or
         `try`, which breaks code that calls one as a method or by its
@@ -148,8 +148,8 @@ imported sugar (C<has>, C<extends>, C<with>, ...) otherwise stays callable as
 methods of the class.
 
 The unsafe fix adds C<use namespace::autoclean;> on its own line after the
-C<use>, with the same indentation, when the C<use> ends with a semicolon and
-only a comment shares its line. It is unsafe because namespace::autoclean
+C<use>, with the same indentation, unless the C<use> has no semicolon or a
+heredoc starts on its line. It is unsafe because namespace::autoclean
 removes every imported function, not only the Moose sugar.
 
 Not selected by default; select it with C<M> or C<M005>.
