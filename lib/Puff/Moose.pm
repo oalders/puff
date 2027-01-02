@@ -6,8 +6,8 @@ use Exporter     qw( import );
 use Scalar::Util qw( refaddr );
 
 our @EXPORT_OK = qw(
-    attributes class_include framework imports_nothing package_block package_name package_region
-    package_statements same_package
+    attributes class_include framework imports_nothing package_block package_includes package_name
+    package_region package_statements same_package
 );
 
 # Module => [ family, is a role ].
@@ -37,10 +37,10 @@ sub framework ($include) {
     return { module => $module, family => $entry->[0], role => $entry->[1] };
 }
 
-# The first statement of $region's package that sets it up as a Moose,
-# Mouse or Moo class or role, or undef.
+# The first `use` of $region's package, at the top level or directly inside a
+# BEGIN block, that sets it up as a Moose, Mouse or Moo class or role, or undef.
 sub class_include ($region) {
-    for my $statement ( package_statements($region) ) {
+    for my $statement ( package_includes($region) ) {
         return $statement if framework($statement);
     }
     return;
@@ -96,6 +96,23 @@ sub package_statements ($region) {
         push @statements, $child;
     }
     return @statements;
+}
+
+# The `use` and `no` statements of $region's package, in order: top-level
+# ones and those directly inside a top-level BEGIN block.
+sub package_includes ($region) {
+    my @includes;
+    for my $statement ( package_statements($region) ) {
+        push @includes, $statement if $statement->isa('PPI::Statement::Include');
+        next unless $statement->isa('PPI::Statement::Scheduled') && $statement->type eq 'BEGIN';
+        my $block = $statement->block or next;
+
+        # BEGIN { package Foo; use ... } imports into Foo.
+        push @includes,
+            grep { $_->isa('PPI::Statement::Include') && same_package( package_region($_), $region ) }
+            $block->schildren;
+    }
+    return @includes;
 }
 
 # The `has` declarations at the top level of $region's package, as hashes:
@@ -243,6 +260,11 @@ The region C<$elem> is in.
 
 The top-level statements of the region's package, in order.
 
+=item package_includes($region)
+
+The C<use> and C<no> statements of the package, in order: those at the top
+level and those directly inside a top-level C<BEGIN> block of the package.
+
 =item package_block($package)
 
 The block of a C<package NAME { ... }> statement, or undef.
@@ -268,7 +290,8 @@ anything else, including C<use Moose ()>.
 
 =item class_include($region)
 
-The first statement of the package for which C<framework> is true, or undef.
+The first C<use> of the package for which C<framework> is true, or undef. A
+C<use> directly inside a C<BEGIN> block of the package counts.
 
 =item attributes($region)
 

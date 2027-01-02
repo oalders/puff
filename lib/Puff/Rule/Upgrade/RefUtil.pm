@@ -3,7 +3,7 @@ package Puff::Rule::Upgrade::RefUtil;
 use v5.36;
 use parent 'Puff::Rule';
 
-use Puff::Moose   qw( package_block package_region package_statements );
+use Puff::Moose   qw( package_block package_includes package_region package_statements );
 use Puff::PPIUtil qw( insert_point is_builtin_call is_constant_string line_end );
 use Scalar::Util  qw( refaddr weaken );
 
@@ -45,10 +45,11 @@ sub explanation {
         functions the package needs: it adds them to the package's
         `use Ref::Util qw(...)`, in order if that list is sorted, or adds
         `use Ref::Util qw(...);` after the package's leading `use`
-        statements, or after its `package` statement. It is not offered
-        when a comment is inside the check, when the package imports
-        Ref::Util without a `qw(...)` list, or when there is no line to add
-        the import after.
+        statements, or after its `package` statement. A
+        `use Ref::Util qw(...)` inside a BEGIN block is extended too. It is
+        not offered when a comment is inside the check, when the package
+        imports Ref::Util without a `qw(...)` list, when the package says
+        `no Ref::Util`, or when there is no line to add the import after.
 
         The fix is unsafe because it adds Ref::Util, a module not in core
         that the project may not declare as a dependency; because a
@@ -244,10 +245,9 @@ sub _has_comment ( $first, $last ) {
 # How the fix imports @names into $region's package: { words, names } to
 # extend a qw list, { after, names } to add a line, or undef when it cannot.
 sub _import ( $region, @names ) {
-    my @statements = package_statements($region);
-    my @uses       = grep {
-        $_->isa('PPI::Statement::Include') && ( $_->type // q{} ) eq 'use' && ( $_->module // q{} ) eq 'Ref::Util'
-    } @statements;
+    my @includes = grep { ( $_->module // q{} ) eq 'Ref::Util' } package_includes($region);
+    return if grep { ( $_->type // q{} ) eq 'no' } @includes;
+    my @uses = grep { ( $_->type // q{} ) eq 'use' } @includes;
     if (@uses) {
         my @lists;
         for my $use (@uses) {
@@ -260,7 +260,7 @@ sub _import ( $region, @names ) {
         return { words => $lists[0], names => [ grep { !$have{$_} } @names ] };
     }
     my $after;
-    for my $statement (@statements) {
+    for my $statement ( package_statements($region) ) {
         last unless $statement->isa('PPI::Statement::Include');
         $after = $statement if $statement->type eq 'use' || $statement->type eq 'no';
     }

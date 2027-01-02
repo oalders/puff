@@ -52,6 +52,11 @@ package My::MarkedYes;
 use Moose;
 use MooseX::MarkAsMethods autoclean => 'yes';
 
+package My::Begin;
+BEGIN { use Moose }
+use namespace::autoclean;
+has z => ( is => 'ro' );
+
 package My::Other;
 use MooseX::Types;
 
