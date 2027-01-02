@@ -1,6 +1,17 @@
 use v5.36;
 use Test2::V0;
 
+# Record each chmod target's mode just before chmod, and fail chmod on demand.
+our ( $pre_chmod_mode, $fail_chmod );
+
+BEGIN {
+    *CORE::GLOBAL::chmod = sub {
+        $pre_chmod_mode = ( stat $_[-1] )[2] & oct('7777');
+        if ($fail_chmod) { $! = 1; return 0 }    ## no critic (RequireLocalizedPunctuationVars) - the caller reads $!
+        return CORE::chmod(@_);
+    };
+}
+
 use Path::Tiny   qw( tempdir );
 use PPI          ();
 use Puff::Source ();
@@ -102,6 +113,37 @@ subtest 'write_file' => sub {
     $src->write_file( "$file", qq{say "\x{e9}";\n} );
     is( $file->slurp_raw, qq{say "\xC3\xA9";\n}, 'written in original encoding' );
     is( ( stat "$file" )[2] & oct('7777'), oct('0755'), 'mode preserved' );
+};
+
+subtest 'write_file creates the temp file owner-only' => sub {
+    my $file = $dir->child('secret.pl');
+    $file->spew_raw("a;\n");
+    chmod 0640, "$file";      # wider than umask 077 gives, so "mode preserved" proves chmod widened it back
+    my $src      = Puff::Source->from_file("$file");
+    my $old_mask = umask oct('022');
+    undef $pre_chmod_mode;    # the setup chmod above recorded it too
+    my $died = dies { $src->write_file( "$file", "b;\n" ) };
+    my $mask = umask;
+    umask $old_mask;
+    is( $died, undef, 'write_file lives' );
+    is( $mask, oct('022'), 'umask restored' );
+    ok( defined $pre_chmod_mode, 'write_file chmods the temp file' )
+        and is( $pre_chmod_mode & oct('077'), 0, 'temp file has no group or other bits' );
+    is( ( stat "$file" )[2] & oct('7777'), oct('0640'), 'mode preserved' );
+};
+
+subtest 'write_file fails if chmod fails' => sub {
+    my $file = $dir->child('chmod-fail.pl');
+    $file->spew_raw("a;\n");
+    my $src    = Puff::Source->from_file("$file");
+    my $reason = do { local $! = 1; "$!" };
+    local $fail_chmod = 1;
+    like(
+        dies { $src->write_file( "$file", "b;\n" ) }, qr/\ACannot write .*: \Q$reason\E$/,
+        'dies with the chmod error'
+    );
+    is( $file->slurp_raw, "a;\n", 'file unchanged' );
+    is( [ grep {/\.puff-/} map { $_->basename } $dir->children ], [], 'no temp file left' );
 };
 
 subtest 'write_file follows a symlink' => sub {
