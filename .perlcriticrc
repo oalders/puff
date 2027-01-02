@@ -30,8 +30,6 @@ allow = %SIG
 [-Modules::RequireEndWithOne]
 [-Modules::RequireExplicitPackage]
 [-Modules::RequireFilenameMatchesPackage]
-# File modes are written as octal masks (07777, 0600).
-[-ValuesAndExpressions::ProhibitLeadingZeros]
 # Tests read in-memory handles over several statements.
 [-InputOutput::RequireBriefOpen]
 # -t decides whether to draw the progress spinner, not whether to prompt.
