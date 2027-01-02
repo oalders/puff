@@ -114,7 +114,8 @@ Reads a file, decodes it (UTF-8, falling back to Latin-1), strips a BOM and
 maps PPI C<(line, rowchar)> locations to character offsets in the decoded
 text. Writing goes back through the original encoding, atomically (a temp
 file in the same directory, renamed over the original), keeping the file's
-permission bits. A symlink is followed: its target is replaced and the link
+permission bits. The temp file is created owner-only, and C<write_file> dies
+if the permission bits cannot be applied. A symlink is followed: its target is replaced and the link
 is left alone. Ownership and hard links are not preserved. C<encode> (and so
 C<write_file>) dies if the text has a character the original encoding cannot
 represent.
