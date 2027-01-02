@@ -334,7 +334,7 @@ C<$statement>: it ends with C<;> and no heredoc starts on its line before the
 C<;>. C<line_end($statement, $src)> returns where to add the line (the end of
 that line when only a comment follows the C<;>, otherwise right after the
 C<;>) and the indentation of the line the statement starts on, or an empty
-list when C<insert_point> is false. C<M005> and C<U003> use them to add a C<use>
-line below an existing one.
+list when C<insert_point> is false. C<M005> and C<U003> use them to add a
+C<use> line below an existing one.
 
 =cut
