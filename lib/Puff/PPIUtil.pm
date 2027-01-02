@@ -174,12 +174,12 @@ sub decimal_mode ($elem) {
 sub insert_point ($statement) {
     my $last = $statement->schild(-1);
     return 0 unless $last && $last->isa('PPI::Token::Structure') && $last->content eq ';';
-    my $prev = $statement->previous_token;
-    $prev = $prev->previous_token while $prev && $prev->isa('PPI::Token::Whitespace') && $prev->content !~ /\n/;
-    return 0 if $prev && $prev->content !~ /\n[ \t]*\z/;
-    my $next = $last->next_token;
-    $next = $next->next_token while $next && $next->isa('PPI::Token::Whitespace') && $next->content !~ /\n/;
-    return !$next || $next->isa('PPI::Token::Comment') || $next->isa('PPI::Token::Whitespace') ? 1 : 0;
+
+    # A heredoc body starts on the next line, so a line added there would land inside it.
+    for ( my $token = $last->previous_token ; $token && $token->content !~ /\n/ ; $token = $token->previous_token ) {
+        return 0 if $token->isa('PPI::Token::HereDoc');
+    }
+    return 1;
 }
 
 sub line_end ( $statement, $src ) {
@@ -190,7 +190,9 @@ sub line_end ( $statement, $src ) {
     my $line  = rindex( $text, "\n", $start - 1 ) + 1;
     my $after = index( $text, "\n", $end );
     $after = length $text if $after < 0;
-    return ( $after, substr( $text, $line, $start - $line ) );
+    $after = $end unless substr( $text, $end, $after - $end ) =~ /\A[ \t]*(?:#.*)?\z/;
+    my ($indent) = substr( $text, $line ) =~ /\A([ \t]*)/;
+    return ( $after, $indent );
 }
 
 # call_args, plus f( { ... } ) and f( [...], { ... } ), which PPI parses as
@@ -328,10 +330,11 @@ and C<S009> checks both their real value and the octal reading they were
 probably meant as, so the three agree.
 
 C<insert_point($statement)> is true when a fix can add a line after
-C<$statement>: it ends with C<;>, only whitespace comes before it on its line
-and only a comment after it. C<line_end($statement, $src)> returns the offset
-of the end of that line and the statement's indentation, or an empty list
-when C<insert_point> is false. C<M005> and C<U003> use them to add a C<use>
-line below an existing one.
+C<$statement>: it ends with C<;> and no heredoc starts on its line before the
+C<;>. C<line_end($statement, $src)> returns where to add the line (the end of
+that line when only a comment follows the C<;>, otherwise right after the
+C<;>) and the indentation of the line the statement starts on, or an empty
+list when C<insert_point> is false. C<M005> and C<U003> use them to add a
+C<use> line below an existing one.
 
 =cut
