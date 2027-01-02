@@ -34,12 +34,13 @@ sub explanation {
         imports nothing, is not reported, and a package with more than one
         such `use` is reported once.
 
-        The unsafe fix adds `use namespace::autoclean;` on its own line
-        after the `use Moose;`, with the same indentation. It is not offered
-        when the `use` has no semicolon or a heredoc starts on its line. It
-        is unsafe because namespace::autoclean also removes every other
-        imported function from the package, such as `blessed` or
-        `try`, which breaks code that calls one as a method or by its
+        The unsafe fix starts a new line after the `use Moose;`, with the
+        indentation of its line, and adds `use namespace::autoclean;` there;
+        any code after the `use` on its line moves down with it. It is not
+        offered when the `use` has no semicolon or a heredoc starts on its
+        line before it. It is unsafe because namespace::autoclean also
+        removes every other imported function from the package, such as
+        `blessed` or `try`, which breaks code that calls one as a method or by its
         full name (`__PACKAGE__->blessed`, `My::Class::blessed`), and
         because the module must be installed. namespace::autoclean works
         with Moo too; namespace::clean, which many Moo users choose, is
@@ -147,10 +148,11 @@ C<autoclean> option, and no C<no Moose> (or the matching C<no>). The
 imported sugar (C<has>, C<extends>, C<with>, ...) otherwise stays callable as
 methods of the class.
 
-The unsafe fix adds C<use namespace::autoclean;> on its own line after the
-C<use>, with the same indentation, unless the C<use> has no semicolon or a
-heredoc starts on its line. It is unsafe because namespace::autoclean
-removes every imported function, not only the Moose sugar.
+The unsafe fix starts a new line after the C<use>, with the indentation of
+its line, and adds C<use namespace::autoclean;> there, unless the C<use> has
+no semicolon or a heredoc starts on its line before it. It is unsafe
+because namespace::autoclean removes every imported function, not only the
+Moose sugar.
 
 Not selected by default; select it with C<M> or C<M005>.
 
