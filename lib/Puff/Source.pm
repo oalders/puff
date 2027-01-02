@@ -73,16 +73,25 @@ sub encode ( $self, $text ) {
 }
 
 sub write_file ( $self, $path, $text ) {
-    my $bytes = $self->encode($text);
-    my $file  = path($path)->realpath;                                  # replace a symlink's target, not the link
-    my $mode  = ( stat "$file" )[2];
-    my $tmp   = $file->sibling( '.' . $file->basename . ".puff-$$" );
-    eval { $tmp->spew_raw($bytes); 1 } or do {
+    my $bytes     = $self->encode($text);
+    my $file      = path($path)->realpath;                                  # replace a symlink's target, not the link
+    my $mode      = ( stat "$file" )[2];
+    my $tmp       = $file->sibling( '.' . $file->basename . ".puff-$$" );
+    my $old_umask = umask oct('077');                     # a private original must never exist as a world-readable copy
+    my $ok        = eval { $tmp->spew_raw($bytes); 1 };
+    umask $old_umask;
+    $ok or do {
         my $err = "$@" =~ s/ at \S+ line \d+\.?\s*\z|\s+\z//r;
         $tmp->remove;
         die "Cannot write $path: $err\n";
     };
-    chmod( $mode & oct('7777'), "$tmp" ) if defined $mode;
+    if ( defined $mode ) {
+        chmod( $mode & oct('7777'), "$tmp" ) or do {
+            my $err = $!;
+            $tmp->remove;
+            die "Cannot write $path: $err\n";
+        };
+    }
     rename( "$tmp", "$file" ) or do {
         my $err = $!;
         $tmp->remove;
