@@ -115,10 +115,10 @@ maps PPI C<(line, rowchar)> locations to character offsets in the decoded
 text. Writing goes back through the original encoding, atomically (a temp
 file in the same directory, renamed over the original), keeping the file's
 permission bits. The temp file is created owner-only, and C<write_file> dies
-if the permission bits cannot be applied. A symlink is followed: its target is replaced and the link
-is left alone. Ownership and hard links are not preserved. C<encode> (and so
-C<write_file>) dies if the text has a character the original encoding cannot
-represent.
+if the permission bits cannot be applied. A symlink is followed: its target
+is replaced and the link is left alone. Ownership and hard links are not
+preserved. C<encode> (and so C<write_file>) dies if the text has a character
+the original encoding cannot represent.
 
 C<has_cr> is true when the text contains a carriage return anywhere (CRLF or
 lone CR line endings); the engine does not fix such files.
