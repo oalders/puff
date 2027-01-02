@@ -79,7 +79,14 @@ subtest 'a failed write dies' => sub {
     my $buffer = q{};
     open my $out, '<', \$buffer or die "in-memory handle: $!";    # read-only, so writes fail
     my $jsonl = Puff::Reporter::JSONL->new( out => $out );
-    my $error = dies { no warnings 'io'; $jsonl->start(0) };
+    my $error;
+    like(
+        warning {
+            $error = dies { $jsonl->start(0) }
+        },
+        qr/opened only for input/,
+        'perl warns about the read-only handle'
+    );
     like( $error, qr/^puff: cannot write output: /, 'dies instead of losing the event' );
 };
 

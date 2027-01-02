@@ -187,7 +187,7 @@ is( scalar @{ violations("my \$x = qr/a/;\n\$x ^^= \$y;\n/\$x/;\n") }, 1, '^^= i
 # looked up once, building the chain for each name took 20,000 parent
 # lookups.
 {
-    no warnings 'redefine';
+    no warnings qw( once redefine );
     my ( $calls, $refs ) = ( 0, 0 );
     my $orig = PPI::Element->can('parent');
     local *PPI::Element::parent = sub { $calls++; goto &$orig };
