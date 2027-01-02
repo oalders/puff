@@ -19,8 +19,7 @@ sub run_capture ( $stderr, @cmd ) {
         else {
             open STDERR, '>&', \*STDOUT or POSIX::_exit(126);
         }
-        exec { $cmd[0] } @cmd;
-        POSIX::_exit(127);
+        exec { $cmd[0] } @cmd or POSIX::_exit(127);
     }
     my $out = do { local $/; <$fh> }
         // q{};

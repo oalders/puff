@@ -142,6 +142,7 @@ sub zwj_rule_dir ( $name, @codes ) {
             package $pkg
             X
             no strict 'refs';
+            no warnings 'redefine';
             \@{"\Q$pkg\E::ISA"} = ('Puff::Rule');
             *{"\Q$pkg\E::code"} = sub {'$code'};
             1;

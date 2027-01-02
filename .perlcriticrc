@@ -10,7 +10,7 @@ verbose  = %f:%l:%c: %m (%p, severity %s)\n
 allow = refs
 
 [TestingAndDebugging::ProhibitNoWarnings]
-allow = io redefine
+allow = io once redefine
 
 # The progress spinner owns $SIG{ALRM} for the whole run.
 [Variables::RequireLocalizedPunctuationVars]
